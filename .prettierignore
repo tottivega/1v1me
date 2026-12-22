@@ -1,4 +1,6 @@
 node_modules
 dist
-*.lock
+.vercel
 package-lock.json
+test-results
+playwright-report

@@ -1,20 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "CommonJS",
-    "moduleResolution": "node10",
-    "ignoreDeprecations": "5.0",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "outDir": "./dist",
-    "rootDir": "../",
-    "resolveJsonModule": true,
-    "paths": {
-      "@shared/*": ["../shared/*"]
-    }
-  },
-  "include": ["index.ts", "src/**/*", "../shared/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": ["node"] },
+  "include": ["index.ts", "src", "../shared"]
 }

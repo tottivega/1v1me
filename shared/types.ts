@@ -209,14 +209,7 @@ export interface RockPaperScissorsStateReveal {
 export type RockPaperScissorsState = RockPaperScissorsStatePicking | RockPaperScissorsStateReveal
 
 export type ColorWordColor =
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'blue'
-  | 'purple'
-  | 'pink'
-  | 'white'
+  'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'white'
 export interface ColorWordPlayerPuzzle {
   word: ColorWordColor
   inkColor: ColorWordColor

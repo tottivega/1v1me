@@ -1,41 +1,23 @@
 {
-  "name": "1v1-me-client",
+  "name": "@1v1me/client",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint src --max-warnings=0",
-    "lint:fix": "eslint src --fix --max-warnings=0",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@sentry/react": "^10.45.0",
-    "1v1-me": "file:..",
     "qrcode.react": "^4.2.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.22.0",
-    "zustand": "^4.5.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@types/react": "^18.2.55",
-    "@types/react-dom": "^18.2.19",
-    "@vitejs/plugin-react": "^4.2.1",
-    "eslint": "^9.39.4",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "globals": "^17.4.0",
-    "happy-dom": "^20.8.4",
-    "typescript": "^5.3.3",
-    "typescript-eslint": "^8.57.2",
-    "vite": "^5.1.0",
-    "vitest": "^2.1.9"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.5"
   }
 }

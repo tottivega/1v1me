@@ -1,35 +1,52 @@
 {
   "name": "1v1-me",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
-    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
-    "dev:server": "npm run dev --prefix server",
-    "dev:client": "npm run dev --prefix client",
-    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
-    "prepare": "node -e \"if (!process.env.CI) require('child_process').execSync('husky', {stdio:'inherit'})\"",
-    "format": "prettier --write \"server/src/**/*.ts\" \"client/src/**/*.{ts,tsx}\" \"shared/**/*.ts\"",
-    "format:check": "prettier --check \"server/src/**/*.ts\" \"client/src/**/*.{ts,tsx}\" \"shared/**/*.ts\"",
-    "test:e2e": "npm install --prefix tests && npm test --prefix tests",
-    "new-game": "node scripts/new-game.mjs"
+    "dev": "concurrently -k -n server,client -c blue,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm start -w server",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p client && tsc -p server",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "check": "concurrently -g \"npm:typecheck\" \"npm:lint\" \"npm:test\" \"prettier --check .\"",
+    "prepare": "husky || true"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 100
   },
   "lint-staged": {
-    "server/src/**/*.ts": [
+    "*.{ts,tsx}": [
       "prettier --write",
-      "eslint --fix --max-warnings=0 --config server/eslint.config.mjs"
+      "eslint --max-warnings=0"
     ],
-    "client/src/**/*.{ts,tsx}": [
-      "prettier --write",
-      "eslint --fix --max-warnings=0 --config client/eslint.config.js"
-    ],
-    "shared/**/*.ts": [
-      "prettier --write"
-    ]
+    "*.{css,json,md,mjs}": "prettier --write"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2",
-    "eslint": "^9.39.4",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
-    "prettier": "^3.8.1"
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   }
 }

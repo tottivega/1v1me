@@ -1,33 +1,19 @@
 {
-  "name": "1v1-me-server",
-  "version": "1.0.0",
+  "name": "@1v1me/server",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "tsx watch index.ts",
-    "start": "tsx index.ts",
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint src --max-warnings=0",
-    "lint:fix": "eslint src --fix --max-warnings=0",
-    "format": "prettier --write \"src/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\""
+    "build": "node build.mjs",
+    "start": "node dist/index.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.43.0",
-    "1v1-me": "file:..",
-    "uuid": "^9.0.1",
-    "ws": "^8.18.0"
+    "redis": "^6.4.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@types/uuid": "^9.0.7",
-    "@types/ws": "^8.5.10",
-    "eslint": "^9.39.4",
-    "globals": "^17.4.0",
-    "tsx": "^4.7.0",
-    "typescript": "^5.3.3",
-    "typescript-eslint": "^8.57.2",
-    "vitest": "^2.1.9"
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16"
   }
 }

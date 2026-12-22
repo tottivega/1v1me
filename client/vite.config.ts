@@ -1,18 +1,14 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      '@shared': path.resolve(__dirname, '../shared'),
-    },
+    alias: { '@shared': fileURLToPath(new URL('../shared', import.meta.url)) },
   },
   server: {
-    host: true,
-    proxy: {
-      '/ws': { target: 'http://localhost:3001', ws: true },
-    },
+    // Same origin as in production, so a phone on the local network works too.
+    proxy: { '/api': { target: 'http://localhost:3001', ws: true } },
   },
 })
