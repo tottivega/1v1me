@@ -1,0 +1,503 @@
+.table {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #a9e4ff;
+  container-type: size;
+}
+/* Cells are square until a short screen would make columns too thin to tap. */
+.table > * {
+  --ch: min((100cqw - 26px) / 7, (100cqh - 34px) / 7.35, 118px);
+  --cw: max(var(--ch), 44px);
+  --rim: 9px;
+  --bw: calc(var(--cw) * 7 + var(--rim) * 2);
+  --bh: calc(var(--ch) * 6 + var(--rim) * 2);
+  --top: calc((100cqh - var(--bh) - var(--ch) - 18px) * 0.4);
+  --disc: calc(var(--ch) * 0.88);
+  --seat: min(44cqh, calc((100cqw - var(--bw)) / 2 - 24px));
+}
+
+/* ── The place ── */
+.picnic {
+  position: absolute;
+  inset: 0;
+}
+.picnic > * {
+  position: absolute;
+}
+.hills {
+  top: 26cqh;
+  width: 100%;
+  height: 40cqh;
+}
+.treeLeft,
+.treeRight {
+  top: 9cqh;
+  left: 3cqw;
+  height: 40cqh;
+}
+.treeRight {
+  top: 15cqh;
+  right: 4cqw;
+  left: auto;
+  height: 34cqh;
+  transform: scaleX(-1);
+}
+.cloud {
+  top: 4cqh;
+  left: 26cqw;
+  width: clamp(90px, 13cqw, 180px);
+  overflow: visible;
+}
+.cloth {
+  --sq: 34px;
+  inset: 58cqh 0 0;
+  border-top: var(--line);
+  background:
+    linear-gradient(90deg, rgb(255 61 90 / 55%) 50%, transparent 0) 50% 0 / calc(var(--sq) * 2)
+      calc(var(--sq) * 2),
+    linear-gradient(rgb(255 61 90 / 55%) 50%, transparent 0) 50% 0 / calc(var(--sq) * 2)
+      calc(var(--sq) * 2),
+    #fff7f2;
+}
+.melon {
+  bottom: -26px;
+  left: calc(50% - 70px);
+  display: none;
+  width: 140px;
+}
+
+/* ── The toy ── */
+.toy {
+  position: absolute;
+  top: var(--top);
+  left: calc(50% - var(--bw) / 2);
+  width: var(--bw);
+}
+.lane {
+  position: relative;
+  height: calc(var(--ch) + 4px);
+}
+.held {
+  position: absolute;
+  bottom: 5px;
+  left: calc(var(--rim) + var(--cw) * 0.5 - var(--disc) * 0.5);
+  width: var(--disc);
+  height: var(--disc);
+  transform: translateX(calc(var(--c) * var(--cw)));
+  transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.held svg {
+  width: 100%;
+  animation: bob 0.7s ease-in-out infinite alternate;
+}
+.held[data-mine='false'] svg {
+  animation: ponder 2.6s ease-in-out infinite;
+}
+.board {
+  position: relative;
+  height: var(--bh);
+  border-radius: 22px;
+  background: #3a2b7a;
+}
+.leg {
+  position: absolute;
+  bottom: -26px;
+  left: -13px;
+  width: 30px;
+  height: 76%;
+  border: var(--line);
+  border-radius: 14px 14px 8px 8px;
+  background: var(--sun-deep);
+}
+.leg[data-side='right'] {
+  right: -13px;
+  left: auto;
+}
+.well,
+.over {
+  position: absolute;
+  inset: var(--rim);
+}
+.beam {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cw);
+  background: #6f5cc9;
+  transform: translateX(calc(var(--c) * var(--cw)));
+}
+.disc {
+  position: absolute;
+  bottom: calc(var(--r) * var(--ch) + (var(--ch) - var(--disc)) / 2);
+  left: calc(var(--c) * var(--cw) + (var(--cw) - var(--disc)) / 2);
+  width: var(--disc);
+  height: var(--disc);
+}
+.disc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.disc[data-new='true'] {
+  --from: calc((6.6 - var(--r)) * var(--ch) * -1);
+  animation: fall var(--ms) both;
+}
+.front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: var(--rim) solid var(--sun);
+  border-radius: 22px;
+  box-shadow:
+    0 10px 0 var(--sun-deep),
+    0 0 0 4px var(--ink),
+    0 10px 0 4px var(--ink);
+}
+.front svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plastic,
+.sheet {
+  /* Tucked under the rim, so no hairline shows between them. */
+  x: -2px;
+  y: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+}
+.plastic {
+  fill: var(--sun);
+}
+.hole {
+  r: calc(var(--ch) * 0.4);
+}
+.lip,
+.rim {
+  r: calc(var(--ch) * 0.415);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: clamp(3px, calc(var(--ch) * 0.055), 5px);
+}
+.lip {
+  stroke: #fff0a8;
+  transform: translateY(3px);
+}
+.ghost {
+  position: absolute;
+  bottom: calc(var(--r) * var(--ch) + var(--ch) * 0.2);
+  left: calc(var(--c) * var(--cw) + (var(--cw) - var(--ch) * 0.6) / 2);
+  width: calc(var(--ch) * 0.6);
+  height: calc(var(--ch) * 0.6);
+  border: 4px dashed #fff;
+  border-radius: 50%;
+}
+.columns {
+  position: absolute;
+  inset: 0 var(--rim) 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.columns button {
+  border-radius: 14px;
+  cursor: default;
+}
+.columns button[data-open='true'] {
+  cursor: pointer;
+}
+.toy[data-over='true'] button {
+  outline: none;
+  box-shadow: none;
+}
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.line line {
+  stroke-width: calc(var(--ch) * 0.24);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation: strike 0.45s 0.55s ease-out both;
+}
+.disc[data-win='true'] svg {
+  animation: win 0.45s 0.6s ease-in-out infinite alternate;
+}
+.disc[data-dim='true'] svg {
+  opacity: 0.38;
+  transition: opacity 0.3s 0.5s;
+}
+
+/* ── The players, elbows on the table ── */
+.seat {
+  position: absolute;
+  bottom: -4px;
+  left: calc((50% - var(--bw) / 2 - var(--seat)) / 2 - 4px);
+  width: var(--seat);
+  height: var(--seat);
+  opacity: 1;
+  transform: scale(0.8);
+  transform-origin: 50% 100%;
+  transition: transform 0.25s var(--pop);
+}
+.seat[data-flip='true'] {
+  right: calc((50% - var(--bw) / 2 - var(--seat)) / 2 - 4px);
+  left: auto;
+}
+.seat[data-active='true'],
+.seat[data-won='true'] {
+  transform: none;
+}
+
+.sign {
+  position: absolute;
+  bottom: calc(var(--seat) + 26px);
+  left: calc((50% - var(--bw) / 2) / 2 - 6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc((100cqw - var(--bw)) / 2 - 36px);
+  padding: 10px 18px 13px;
+  border: var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  text-align: center;
+  translate: -50%;
+}
+.sign[data-toward='right'] {
+  left: calc(100% - (50% - var(--bw) / 2) / 2 + 6px);
+}
+.sign strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(22px, 2.6cqw, 34px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  animation: say 0.25s var(--pop);
+}
+.sign[data-side='blue'] {
+  background: var(--blue);
+  color: #fff;
+}
+.sign[data-side='orange'] {
+  background: var(--orange);
+}
+.sign[data-over='true'] {
+  background: var(--sun);
+}
+.note {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.fuse {
+  display: block;
+  width: 100%;
+  min-width: 110px;
+  height: 16px;
+  overflow: hidden;
+  border: var(--line-thin);
+  border-radius: 99px;
+  background: rgb(27 19 64 / 45%);
+}
+.fuse i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: 0 50%;
+  animation: drain linear both;
+}
+.fuse[data-urgent='true'] i {
+  background: var(--sun);
+}
+.fuse[data-urgent='true'][data-tense='true'] {
+  animation: rattle 0.12s linear infinite alternate;
+}
+
+/* Sideways phones: keep the sign clear of the corner buttons. */
+@container (min-aspect-ratio: 1) and (max-height: 420px) {
+  .table > * {
+    --seat: 38cqh;
+  }
+  .sign {
+    bottom: calc(var(--seat) + 16px);
+    gap: 5px;
+    padding: 6px 14px 9px;
+  }
+  .note {
+    font-size: 13px;
+  }
+}
+
+/* Upright phones: the board on top, players at the near side of the table. */
+@container (max-aspect-ratio: 1) {
+  .table > *,
+  .toy {
+    --ch: min((100cqw - 26px) / 7, (100cqh - 60px - 106px) / 7.3, 92px);
+    --cw: var(--ch);
+    --top: calc(58px + (100cqh - var(--bh) - var(--ch) - 58px) * 0.08);
+    --rest: calc(100cqh - var(--top) - var(--bh) - var(--ch) - 34px);
+    --seat: min(var(--rest), 40cqw);
+  }
+  .cloth {
+    inset: 50cqh 0 0;
+  }
+  .seat {
+    left: 2cqw;
+  }
+  .seat[data-flip='true'] {
+    right: 2cqw;
+  }
+  .sign,
+  .sign[data-toward='right'] {
+    bottom: 12px;
+    left: 50%;
+    gap: 5px;
+    max-width: calc(100cqw - var(--seat) * 1.6 - 16px);
+    padding: 7px 10px 9px;
+  }
+  .sign strong {
+    font-size: 21px;
+  }
+  .fuse {
+    min-width: 90px;
+  }
+  .note {
+    font-size: 13px;
+  }
+}
+@container (max-aspect-ratio: 1) and (min-height: 640px) {
+  .seat {
+    --seat: min(var(--rest) - 84px, 44cqw);
+  }
+  .sign,
+  .sign[data-toward='right'] {
+    bottom: calc(min(var(--rest) - 84px, 44cqw) + 8px);
+    max-width: 92cqw;
+    padding: 9px 22px 12px;
+  }
+  .sign strong {
+    font-size: 28px;
+  }
+  .note {
+    font-size: 15px;
+  }
+  .melon {
+    display: block;
+  }
+}
+@container (max-aspect-ratio: 1) and (max-height: 639px) {
+  .sign,
+  .sign[data-toward='right'] {
+    bottom: 6px;
+    gap: 3px;
+    max-width: 190px;
+    padding: 4px 10px 6px;
+  }
+  .sign strong {
+    font-size: 18px;
+  }
+  .fuse {
+    height: 12px;
+  }
+  .note {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+}
+
+.line line + line {
+  stroke-width: calc(var(--ch) * 0.11);
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes ponder {
+  0%,
+  100% {
+    transform: translateX(-130%);
+  }
+  50% {
+    transform: translateX(130%);
+  }
+}
+@keyframes fall {
+  0% {
+    transform: translateY(var(--from));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55);
+  }
+  62% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.4, 1);
+  }
+  76% {
+    transform: translateY(-16%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  89% {
+    transform: none;
+  }
+  94% {
+    transform: translateY(-4%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes strike {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes win {
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes rattle {
+  from {
+    transform: translateX(-2px);
+  }
+  to {
+    transform: translateX(2px);
+  }
+}
+@keyframes say {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .held svg,
+  .held[data-mine='false'] svg,
+  .disc[data-win='true'] svg,
+  .fuse[data-urgent='true'][data-tense='true'] {
+    animation: none;
+  }
+}

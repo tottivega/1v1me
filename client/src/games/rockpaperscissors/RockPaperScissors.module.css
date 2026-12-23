@@ -1,0 +1,674 @@
+.dojo {
+  --wood: #c9713d;
+  --wood-deep: #8f4526;
+  --wood-light: #eda766;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #ffe6bd;
+}
+
+/* The scene measures itself, so arms scale with whatever room the cards leave. */
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+.scene > * {
+  --arm: min(49cqw, 66cqh, 460px);
+  /* How far the arms float above the counter. */
+  --raise: 3cqh;
+}
+.scene[data-shake='true'] {
+  animation: shake 0.3s linear;
+}
+
+/* ── The room ── */
+.room {
+  position: absolute;
+  inset: 0;
+}
+.screen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(50% - min(33cqw, 40cqh));
+  border-right: 14px solid var(--wood-deep);
+  outline: 4px solid var(--ink);
+  background:
+    linear-gradient(var(--wood) 0 0) 50% 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(transparent 0 104px, var(--wood) 104px 110px),
+    #fff6e2;
+}
+.screen[data-side='right'] {
+  right: 0;
+  left: auto;
+  border-right: 0;
+  border-left: 14px solid var(--wood-deep);
+}
+.sun {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  width: min(92cqw, 94cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff6b57;
+  transform: translateX(-50%);
+}
+.beam {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: clamp(12px, 4cqh, 30px);
+  border-bottom: var(--line);
+  background: var(--wood-deep);
+}
+
+/* ── Throws won ── */
+.lanterns {
+  position: absolute;
+  top: clamp(10px, 4cqh, 30px);
+  left: 50%;
+  display: flex;
+  gap: min(52cqw, 124cqh);
+  transform: translateX(-50%);
+}
+.pair {
+  display: flex;
+  gap: 4px;
+}
+.pair:last-child {
+  flex-direction: row-reverse;
+}
+.lantern {
+  width: clamp(28px, 9cqh, 56px);
+  overflow: visible;
+  transform-origin: 50% -60%;
+  animation: sway 3.4s ease-in-out infinite alternate;
+}
+.lantern:nth-child(2) {
+  animation-delay: -1.7s;
+}
+.lantern[data-lit='true'] {
+  animation: light 0.7s var(--pop);
+}
+
+/* ── Words ── */
+.headline {
+  position: absolute;
+  bottom: calc(var(--raise) + var(--arm) * 0.98);
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 94cqw;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.headline strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(30px, min(9cqw, 11cqh), 66px);
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+  animation: say 0.22s var(--pop);
+}
+.headline strong[data-shout='true'] {
+  font-size: clamp(38px, min(13cqw, 15cqh), 92px);
+}
+.headline span {
+  padding: 3px 14px 4px;
+  border: var(--line-thin);
+  border-radius: 99px;
+  background: var(--paper);
+  font-weight: 600;
+  font-size: clamp(14px, 2.6cqh, 19px);
+}
+
+/* ── Fighter and arm. Written for the left one; the right one is a mirror. ── */
+.corner {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--arm) - 1cqw);
+  width: var(--arm);
+  height: calc(var(--arm) * 0.95);
+}
+.corner[data-flip='true'] {
+  right: calc(50% - var(--arm) - 1cqw);
+  left: auto;
+  transform: scaleX(-1);
+}
+.fighter {
+  position: absolute;
+  right: 78%;
+  bottom: -5px;
+  width: min(100%, calc(52cqw - var(--arm) * 0.78));
+}
+.arm {
+  position: absolute;
+  bottom: var(--raise);
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.reach,
+.hand,
+.bladeUp,
+.bladeDown,
+.cutTop,
+.cutLow {
+  transform-box: view-box;
+}
+.reach {
+  transform-origin: -60px 120px;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.bladeUp,
+.bladeDown {
+  transform-origin: 112px 90px;
+}
+.cutTop,
+.cutLow {
+  transform-origin: 74px 94px;
+}
+
+.corner[data-act='open'] .reach {
+  transform: translateX(-22px);
+  animation: hover 1.8s ease-in-out infinite;
+}
+.corner[data-act='locked'] .reach {
+  transform: rotate(-7deg);
+  animation: lock 0.35s var(--pop);
+}
+.corner[data-act='pump'] .reach {
+  animation: pump 0.23s ease-in-out 3;
+}
+.corner[data-act='pump'] .fighter {
+  animation: nod 0.23s ease-in-out 3;
+}
+.corner[data-act='throw'] .reach,
+.corner[data-act='brace'] .reach {
+  transform: translateX(-8px);
+}
+.corner[data-act='throw'] .hand {
+  animation: show 0.18s var(--pop);
+}
+
+/* The winner moves in over the loser. */
+.corner:is([data-act='rock'], [data-act='paper'], [data-act='scissors']) {
+  z-index: 2;
+}
+.corner[data-act='rock'] .reach {
+  animation: slam 0.34s both;
+}
+.corner[data-act='rock-lost'] .reach {
+  animation: crushed 0.5s var(--pop) both;
+}
+.corner[data-act='paper'] .reach {
+  animation: cover 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.2) both;
+}
+.corner[data-act='paper-lost'] .reach {
+  animation: covered 0.6s both;
+}
+.corner[data-act='scissors'] .reach {
+  animation: bite 0.34s both;
+}
+.corner[data-act='scissors'] .bladeUp {
+  animation: snipUp 0.13s ease-in-out 3 alternate both;
+}
+.corner[data-act='scissors'] .bladeDown {
+  animation: snipDown 0.13s ease-in-out 3 alternate both;
+}
+.corner[data-act='scissors-lost'] .reach {
+  animation: flinch 0.4s both;
+}
+.corner[data-act='scissors-lost'] .cutTop {
+  animation: splitTop 0.4s var(--pop) both;
+}
+.corner[data-act='scissors-lost'] .cutLow {
+  animation: splitLow 0.4s var(--pop) both;
+}
+.corner[data-act='tie'] .reach {
+  animation: knock 0.6s both;
+}
+.corner[data-act='none'] .reach {
+  transform: translateX(-26px) rotate(5deg);
+}
+.corner[data-act='cheer'] .reach {
+  animation: cheer 0.4s ease-in-out infinite alternate;
+}
+.corner[data-act='rock-lost'] .bladeUp {
+  transform: rotate(-26deg);
+}
+.corner[data-act='rock-lost'] .bladeDown {
+  transform: rotate(24deg);
+}
+
+.upperArm {
+  display: none;
+}
+.status {
+  position: absolute;
+  bottom: calc(var(--raise) + var(--arm) * 0.76);
+  left: 34%;
+  z-index: 3;
+  padding: 5px 12px;
+  border: var(--line-thin);
+  border-radius: 14px 14px 14px 2px;
+  background: var(--paper);
+  font-weight: 600;
+  font-size: clamp(13px, 2.4cqh, 17px);
+  white-space: nowrap;
+}
+.status[data-locked='true'] {
+  background: var(--sun);
+  box-shadow: 0 4px 0 var(--ink);
+  animation: stamp 0.3s var(--pop);
+}
+.status i {
+  display: block;
+  font-style: normal;
+}
+.corner[data-flip='true'] .status i {
+  transform: scaleX(-1);
+}
+
+.burst {
+  position: absolute;
+  bottom: calc(var(--raise) + var(--arm) * 0.08);
+  left: calc(50% - var(--arm) * 0.32);
+  width: calc(var(--arm) * 0.64);
+  animation: burst 0.4s cubic-bezier(0.1, 0.9, 0.3, 1) both;
+}
+.burst[data-from='left'] {
+  left: calc(50% - var(--arm) * 0.12);
+}
+.burst[data-from='right'] {
+  left: calc(50% - var(--arm) * 0.52);
+}
+
+/* Upright, the fighters sit below their own arms. */
+@container (max-aspect-ratio: 1) or (max-width: 480px) {
+  .fighter {
+    right: auto;
+    left: 0;
+    width: calc(var(--raise) * 1.22);
+  }
+  .lanterns {
+    top: 40px;
+    gap: 14px;
+  }
+  .scene > * {
+    --arm: min(49cqw, 45cqh);
+    --raise: min(30cqw, 26cqh);
+  }
+}
+
+@container (max-aspect-ratio: 1) or (max-width: 480px) {
+  .upperArm {
+    display: block;
+  }
+}
+/* A small phone has to stack everything tighter. */
+@container (max-width: 480px) and (max-height: 400px) {
+  .scene > * {
+    --arm: min(49cqw, 42cqh);
+    --raise: 25cqh;
+  }
+  .lanterns {
+    top: 12px;
+    left: 43%;
+  }
+  .lantern {
+    width: 26px;
+  }
+  .headline {
+    bottom: calc(var(--raise) + var(--arm) * 0.92);
+    gap: 2px;
+  }
+  .status {
+    bottom: calc(var(--raise) + var(--arm) * 0.56);
+    left: 26%;
+  }
+}
+
+/* ── The counter and its cards ── */
+.counter {
+  position: relative;
+  z-index: 3;
+  padding: 34px 12px 22px;
+  border-top: var(--line);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 236px, var(--wood-deep) 236px 240px), var(--wood);
+}
+.counter[data-watching='true'] {
+  height: 15%;
+}
+.plank {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  border-bottom: var(--line);
+  background: var(--wood-light);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: clamp(118px, 21vh, 176px);
+  padding: 8px 6px 9px;
+  border: var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff6e2;
+  box-shadow: 0 7px 0 var(--ink);
+  transition:
+    transform 0.14s var(--pop),
+    box-shadow 0.14s;
+}
+.card svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.card span {
+  font-family: var(--display);
+  font-size: clamp(19px, 2.8vh, 25px);
+  line-height: 1.1;
+}
+.card kbd {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--ink);
+  font: 600 14px var(--body);
+  color: #fff;
+}
+.card[data-state='chosen'] {
+  background: var(--sun);
+  transform: translateY(-9px) rotate(-1.5deg);
+  box-shadow: 0 16px 0 var(--ink);
+}
+.card[data-state='passed'] {
+  background: #dcae86;
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.card[data-state='passed'] svg {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .card kbd {
+    display: grid;
+  }
+  .card[data-state='open']:hover {
+    background: #fff;
+    transform: translateY(-5px);
+    box-shadow: 0 12px 0 var(--ink);
+  }
+}
+.card[data-state='open']:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* Sideways phones: cards become a single low row. */
+@media (max-height: 480px) {
+  .counter {
+    padding: 20px 12px 12px;
+  }
+  .plank {
+    height: 9px;
+  }
+  .card {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    height: 58px;
+    padding: 5px 12px;
+    border-radius: 16px;
+  }
+  .card svg {
+    flex: none;
+    width: 92px;
+    height: 78px;
+  }
+  .lanterns {
+    gap: 156cqh;
+  }
+  .card kbd {
+    display: none;
+  }
+  .scene > * {
+    --arm: 60cqh;
+    --raise: 1cqh;
+  }
+  .headline {
+    bottom: calc(var(--arm) * 0.88);
+    gap: 3px;
+  }
+  .headline strong {
+    font-size: 30px;
+  }
+  .headline strong[data-shout='true'] {
+    font-size: 40px;
+  }
+  .status {
+    right: 186%;
+    bottom: 40%;
+    left: auto;
+  }
+  .corner .fighter {
+    width: 105%;
+  }
+}
+
+@keyframes shake {
+  20% {
+    transform: translate(-7px, 5px);
+  }
+  45% {
+    transform: translate(6px, -4px);
+  }
+  70% {
+    transform: translate(-4px, 2px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes light {
+  30% {
+    transform: scale(1.5) rotate(-10deg);
+  }
+}
+@keyframes say {
+  from {
+    transform: scale(0.6);
+  }
+}
+@keyframes hover {
+  50% {
+    transform: translate(-22px, -7px);
+  }
+}
+@keyframes lock {
+  from {
+    transform: rotate(9deg);
+  }
+}
+@keyframes pump {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  45% {
+    transform: rotate(-20deg);
+  }
+}
+@keyframes nod {
+  60% {
+    transform: translateY(5%);
+  }
+}
+@keyframes show {
+  from {
+    transform: scale(0.7);
+  }
+}
+@keyframes slam {
+  45% {
+    transform: translate(40px, -30px) rotate(-22deg);
+  }
+  60%,
+  100% {
+    transform: translate(66px, 0) rotate(3deg);
+  }
+}
+@keyframes crushed {
+  25% {
+    transform: translate(4px, 34px) scale(1.04, 0.62) rotate(8deg);
+  }
+  100% {
+    transform: translate(-10px, 26px) rotate(13deg) scale(0.94, 0.86);
+  }
+}
+@keyframes cover {
+  40% {
+    transform: translate(44px, -44px) rotate(-10deg);
+  }
+  100% {
+    transform: translate(76px, 0);
+  }
+}
+@keyframes covered {
+  0% {
+    transform: translateX(26px);
+  }
+  20% {
+    transform: translateX(26px) scale(0.9);
+  }
+  40% {
+    transform: translate(26px, 3px) rotate(3deg) scale(0.92);
+  }
+  60% {
+    transform: translate(26px, -3px) rotate(-3deg) scale(0.92);
+  }
+  100% {
+    transform: translateX(26px) scale(0.92);
+  }
+}
+@keyframes bite {
+  100% {
+    transform: translate(48px, -2px);
+  }
+}
+@keyframes snipUp {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(17deg);
+  }
+}
+@keyframes snipDown {
+  from {
+    transform: rotate(8deg);
+  }
+  to {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes flinch {
+  40% {
+    transform: translateX(-30px) rotate(4deg);
+  }
+  100% {
+    transform: translateX(-16px);
+  }
+}
+@keyframes splitTop {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(-6px, -10px) rotate(-20deg);
+  }
+}
+@keyframes splitLow {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(-2px, 12px) rotate(18deg);
+  }
+}
+@keyframes knock {
+  0% {
+    transform: translateX(14px);
+  }
+  35% {
+    transform: translateX(-34px) rotate(-6deg);
+  }
+  100% {
+    transform: translateX(-14px);
+  }
+}
+@keyframes cheer {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes stamp {
+  from {
+    transform: scale(1.7) rotate(-12deg);
+  }
+}
+@keyframes burst {
+  from {
+    transform: scale(0.2) rotate(-30deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .lantern,
+  .lantern[data-lit='true'],
+  .corner[data-act='open'] .reach,
+  .corner[data-act='cheer'] .reach,
+  .fighter {
+    animation: none !important;
+  }
+}

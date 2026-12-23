@@ -57,7 +57,7 @@ flipped.
 (`notes`, `noise` and `sfx` in `lib/sound.ts`). A rival's action should be visible too. The ending
 is the best moment, so stage it: `result` arrives while the last view stays up for a second or more.
 
-**Accessible.** Controls are real buttons with names, and playable from a keyboard. Colour is never
+**Accessible.** Controls are real buttons with names, and playable from a keyboard (`useStageKeys`). Colour is never
 the only signal. Decorative motion stops under `prefers-reduced-motion`, while motion that carries
 information stays. Controls are at least 44px.
 
