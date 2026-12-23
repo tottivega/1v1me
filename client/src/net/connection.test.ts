@@ -11,7 +11,7 @@ beforeEach(async () => {
   app = await createApp()
   await new Promise<void>((resolve) => app.server.listen(0, resolve))
   const { port } = app.server.address() as AddressInfo
-  vi.stubEnv('VITE_WS_URL', `ws://localhost:${port}/api/ws`)
+  vi.stubEnv('VITE_SOCKET_URL', `ws://localhost:${port}/api/ws`)
   vi.stubGlobal('WebSocket', NodeSocket)
 })
 afterEach(async () => {

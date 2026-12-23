@@ -27,7 +27,7 @@ const RENEW_AFTER_MS = 150_000
 const RENEW_TIMEOUT_MS = 10_000
 
 function socketUrl(): string {
-  const configured = import.meta.env.VITE_WS_URL as string | undefined
+  const configured = import.meta.env.VITE_SOCKET_URL as string | undefined
   if (configured) return configured
   const { protocol, host } = window.location
   return `${protocol === 'https:' ? 'wss' : 'ws'}://${host}/api/ws`
