@@ -28,7 +28,12 @@ export function serveClient(directory: URL) {
     }
     const inside = path === root || path.startsWith(root.endsWith(sep) ? root : root + sep)
     const isFile = inside && existsSync(path) && statSync(path).isFile()
-    // Unknown paths are client routes such as /room/WOLF-42.
+    // A script from an older build is gone for good. HTML in its place would only confuse.
+    if (!isFile && extname(path) !== '') {
+      res.writeHead(404).end()
+      return
+    }
+    // Any other path is a client route such as /room/WOLF-42.
     const file = isFile ? path : join(root, 'index.html')
     if (!existsSync(file)) {
       res.writeHead(404, { 'content-type': 'text/plain' })

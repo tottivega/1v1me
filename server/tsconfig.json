@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023"], "types": ["node"] },
-  "include": ["index.ts", "src", "../shared"]
+  "include": ["src", "../shared"]
 }

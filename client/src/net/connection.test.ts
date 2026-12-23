@@ -1,0 +1,68 @@
+// @vitest-environment happy-dom
+import type { AddressInfo } from 'node:net'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import NodeSocket from 'ws'
+import type { ServerMessage } from '@shared/protocol'
+import { createApp, type App } from '../../../server/src/app'
+import { openSocket } from './connection'
+
+let app: App
+beforeEach(async () => {
+  app = await createApp()
+  await new Promise<void>((resolve) => app.server.listen(0, resolve))
+  const { port } = app.server.address() as AddressInfo
+  vi.stubEnv('VITE_WS_URL', `ws://localhost:${port}/api/ws`)
+  vi.stubGlobal('WebSocket', NodeSocket)
+})
+afterEach(async () => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  await app.shutdown()
+})
+
+function join() {
+  const inbox: ServerMessage[] = []
+  const statuses: string[] = []
+  let token: string | undefined
+  const connection = openSocket({
+    hello: () => ({ type: 'join', roomId: 'WOLF-1', nickname: 'Ann', token }),
+    onStatus: (status) => statuses.push(status),
+    onMessage: (message) => {
+      if (message.type === 'welcome') token = message.token
+      inbox.push(message)
+    },
+  })
+  const welcomes = () => inbox.flatMap((m) => (m.type === 'welcome' ? [m.playerId] : []))
+  return { connection, inbox, statuses, welcomes }
+}
+
+it('comes back to the same seat after the connection drops', async () => {
+  const { connection, statuses, welcomes } = join()
+  await vi.waitFor(() => expect(welcomes()).toHaveLength(1))
+  sockets()[0]!.terminate()
+  await vi.waitFor(() => expect(welcomes()).toHaveLength(2), 3000)
+  expect(new Set(welcomes()).size).toBe(1)
+  expect(statuses).toEqual(['online', 'offline', 'online'])
+  connection.close()
+})
+
+it('replaces an ageing socket without anyone noticing', async () => {
+  const { connection, inbox, statuses, welcomes } = join()
+  await vi.waitFor(() => expect(welcomes()).toHaveLength(1))
+  connection.refresh!()
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockImplementation(() => now + 200_000)
+  connection.refresh!()
+  await vi.waitFor(() => expect(welcomes()).toHaveLength(2))
+  await vi.waitFor(() => expect(sockets()).toHaveLength(1))
+  expect(new Set(welcomes()).size).toBe(1)
+  expect(statuses).toEqual(['online'])
+  expect(inbox.some((m) => m.type === 'error')).toBe(false)
+  // The room never thought the player was gone.
+  const rooms = inbox.flatMap((m) => (m.type === 'room' ? [m.room] : []))
+  expect(rooms.every((room) => room.players[0]!.connected)).toBe(true)
+  connection.close()
+})
+
+const sockets = () => [...app.sockets.clients]

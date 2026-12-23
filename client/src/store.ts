@@ -175,6 +175,7 @@ export const useStore = create<Store>((set, get) => {
 
         case 'room': {
           const { room } = message
+          if (room.phase !== 'playing') connection?.refresh?.()
           const before = get()
           const { me, role } = before
           const roundChanged = room.phase !== 'playing' || room.match?.round !== before.game?.round

@@ -18,6 +18,7 @@ export interface AppOptions {
 
 export interface App {
   server: Server
+  sockets: WebSocketServer
   hub: Hub
   shutdown(): Promise<void>
 }
@@ -48,6 +49,7 @@ export async function createApp(options: AppOptions = {}): Promise<App> {
 
   return {
     server,
+    sockets,
     hub,
     async shutdown() {
       await hub.shutdown()

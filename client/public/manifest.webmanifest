@@ -1,0 +1,13 @@
+{
+  "name": "1v1 ME",
+  "short_name": "1v1 ME",
+  "description": "Settle it with minigames.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2f6bff",
+  "theme_color": "#1b1340",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

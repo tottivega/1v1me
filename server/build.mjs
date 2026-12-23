@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 
 // Two entry points share one bundle: `index` for a normal process, `app` for Vercel.
 await build({
-  entryPoints: ['index.ts', 'src/app.ts'],
+  entryPoints: ['src/index.ts', 'src/app.ts'],
   outdir: 'dist',
   outbase: '.',
   entryNames: '[name]',
