@@ -1,7 +1,9 @@
-import { Component, Suspense, useEffect, useRef, type ReactNode } from 'react'
+import { Component, useEffect, useRef, type ReactNode } from 'react'
+import type { GameId } from '@shared/catalog'
 import type { RoomView } from '@shared/protocol'
 import { GameIcon } from '../art/GameIcon'
-import { STAGES } from '../games'
+import { useStage } from '../games'
+import type { StageProps } from '../games/types'
 import { sfx } from '../lib/sound'
 import { useStore } from '../store'
 import { Button } from '../ui/Button'
@@ -28,27 +30,30 @@ export function Playing({ room }: { room: RoomView }) {
   useEffect(() => sfx.bell(), [round])
 
   if (!game || !right || !current) return null
-  const Stage = STAGES[game]
   return (
     <StageBoundary key={round}>
-      <Suspense
-        fallback={
-          <div className={styles.loading}>
-            <GameIcon id={game} />
-          </div>
-        }
-      >
-        <Stage
-          view={current.state}
-          me={{ ...left, side: sideOf(room, left.id) }}
-          rival={{ ...right, side: sideOf(room, right.id) }}
-          watching={me === null}
-          send={me === null ? NO_INPUT : act.current}
-          countdown={current.countdown}
-          result={current.result}
-        />
-      </Suspense>
+      <Stage
+        id={game}
+        view={current.state}
+        me={{ ...left, side: sideOf(room, left.id) }}
+        rival={{ ...right, side: sideOf(room, right.id) }}
+        watching={me === null}
+        send={me === null ? NO_INPUT : act.current}
+        countdown={current.countdown}
+        result={current.result}
+      />
     </StageBoundary>
+  )
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each stage narrows its own view
+function Stage({ id, ...props }: { id: GameId } & StageProps<any>) {
+  const Loaded = useStage(id)
+  if (Loaded) return <Loaded {...props} />
+  return (
+    <div className={styles.loading}>
+      <GameIcon id={id} />
+    </div>
   )
 }
 

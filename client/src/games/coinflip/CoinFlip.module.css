@@ -1,0 +1,472 @@
+.park {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #57c46a;
+  container-type: size;
+}
+/* Coin across, how high it flies, the spot on the square where it lands. */
+.backdrop,
+.ground,
+.flight {
+  --d: min(34cqw, 30cqh, 270px);
+  --zoom: 0.42;
+  --fore-y: 9cqh;
+  --rise: 27cqh;
+  --spot: 61cqh;
+  --stand: min(23cqw, 34cqh, 290px);
+}
+
+/* ---- Scenery ---- */
+.world,
+.backdrop,
+.sky,
+.ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky {
+  transform: translateY(calc(var(--cam) * 2cqh)) scale(1.04);
+}
+.town {
+  position: absolute;
+  top: 18cqh;
+  left: 0;
+  width: 100%;
+  height: 90%;
+  overflow: visible;
+  transform: translateY(calc(var(--cam) * 9cqh));
+}
+.ground {
+  transform: translateY(calc(var(--cam) * 15cqh));
+}
+.plaza {
+  position: absolute;
+  top: var(--spot);
+  left: 50%;
+  width: max(112cqw, 120cqh);
+  height: 40cqh;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+.shadow {
+  position: absolute;
+  top: var(--spot);
+  left: 50%;
+  width: var(--d);
+  height: calc(var(--d) * 0.42);
+  margin: calc(var(--d) * 0.02) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: calc(0.42 - var(--h) * 0.22);
+  transform: translateY(calc(var(--fore) * var(--fore-y)))
+    scale(calc((1.06 - var(--h) * 0.5) * (1 + var(--fore) * var(--zoom))));
+}
+
+/* ---- The coin ---- */
+.flight {
+  position: absolute;
+  top: var(--spot);
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2);
+  perspective: calc(var(--d) * 5);
+  /* It lies on the ground when low and flies free of the camera when high. */
+  transform: translateY(
+      calc(
+        var(--h) * var(--rise) * -1 + (1 - min(1, var(--h))) * var(--cam) * 15cqh + var(--fore) *
+          var(--fore-y)
+      )
+    )
+    scale(calc(1 + var(--h) * 0.2 + var(--fore) * var(--zoom)));
+}
+.solid {
+  --thick: calc(var(--d) * 0.13);
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.front {
+  transform: translateZ(calc(var(--thick) / 2));
+}
+.back {
+  transform: rotateX(180deg) translateZ(calc(var(--thick) / 2));
+}
+.ridge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--d) * 0.099);
+  height: calc(var(--thick) + 4px);
+  margin: calc(var(--thick) / -2 - 2px) calc(var(--d) * -0.0495);
+  border-block: 7px solid var(--ink);
+  background: linear-gradient(90deg, #ffd22e 58%, #c98408 58%);
+  transform: rotateZ(var(--turn)) translateY(calc(var(--d) * -0.492)) rotateX(90deg);
+}
+
+/* ---- The two corners ---- */
+.corner {
+  position: absolute;
+  bottom: calc(100cqh - var(--spot) - 9cqh);
+  left: max(2cqw, 50cqw - 560px);
+  width: var(--stand);
+}
+.corner[data-mirrored='true'] {
+  right: max(2cqw, 50cqw - 560px);
+  left: auto;
+}
+.fighter {
+  position: relative;
+  width: 84%;
+  margin: 0 auto -9%;
+  aspect-ratio: 1;
+  transition: transform 0.4s var(--pop);
+}
+.corner[data-won='true'] .fighter {
+  transform: translateY(-5%) scale(1.12);
+}
+.stand {
+  position: relative;
+  padding: 6%;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--blue);
+  box-shadow: var(--lift);
+}
+.corner[data-side='orange'] .stand {
+  background: var(--orange);
+}
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: calc(var(--stand) * 0.36);
+  padding: 4px;
+  border: var(--line-thin);
+  border-radius: 9px;
+  background: #fff;
+  font-family: var(--display);
+  font-size: clamp(17px, calc(var(--stand) * 0.15), 38px);
+  line-height: 1;
+}
+.card[data-dealt='true'] {
+  animation: turn 0.36s var(--pop);
+}
+.card svg {
+  width: auto;
+  height: 88%;
+}
+.card b {
+  font-size: 1.5em;
+  font-weight: 400;
+  color: #aab4e6;
+}
+.tag {
+  position: absolute;
+  bottom: calc(var(--stand) * 0.47);
+  left: 50%;
+  padding: 3px 10px 4px;
+  border: var(--line-thin);
+  border-radius: 9px;
+  background: var(--sun);
+  font: 400 clamp(14px, calc(var(--stand) * 0.09), 20px)/1.1 var(--display);
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-4deg);
+  animation: slap 0.3s 0.2s var(--pop) both;
+}
+
+/* ---- Words ---- */
+.banner {
+  position: absolute;
+  top: clamp(12px, 3.6cqh, 32px);
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 10px;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: arrive 0.34s var(--pop);
+}
+.banner strong {
+  font: 400 clamp(34px, min(10cqw, 9cqh), 68px)/1.05 var(--display);
+  -webkit-text-stroke: 10px var(--ink);
+  paint-order: stroke fill;
+}
+/* Long names shrink before they wrap. */
+.banner strong[data-long='true'] {
+  font-size: clamp(22px, min(6.2cqw, 8cqh), 60px);
+}
+.banner span {
+  margin-top: 4px;
+  padding: 3px 16px 4px;
+  border-radius: 99px;
+  background: var(--ink);
+  font-size: clamp(15px, 2.6cqh, 20px);
+  font-weight: 600;
+}
+
+/* ---- Calling ---- */
+.controls {
+  position: absolute;
+  right: 0;
+  bottom: clamp(14px, 3cqh, 30px);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 2cqw, 24px);
+  transition:
+    transform 0.3s cubic-bezier(0.5, 0, 0.9, 0.5),
+    visibility 0s 0.3s;
+}
+.controls[data-open='false'] {
+  visibility: hidden;
+  transform: translateY(150%);
+}
+.call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(250px, 44cqw);
+  height: clamp(64px, 15cqh, 112px);
+  padding: 8px 14px;
+  border: var(--line);
+  border-radius: 24px;
+  background: var(--sun);
+  box-shadow: 0 8px 0 var(--ink);
+  font: 400 clamp(26px, min(7.4cqw, 6cqh), 40px)/1 var(--display);
+  transition: transform 0.08s;
+  touch-action: none;
+}
+.call[data-side='tails'] {
+  background: #c5cdf7;
+}
+.call svg {
+  width: auto;
+  height: 100%;
+  max-width: 48%;
+}
+.call:active:not(:disabled),
+.call[data-asked='true'] {
+  box-shadow: 0 2px 0 var(--ink);
+  transform: translateY(6px);
+}
+
+/* ---- Flower beds along the front ---- */
+.beds {
+  position: absolute;
+  bottom: -2cqh;
+  left: 0;
+  width: 100%;
+  height: clamp(60px, 15cqh, 120px);
+  overflow: visible;
+}
+
+/* ---- Landing ---- */
+.dust {
+  position: absolute;
+  top: calc(var(--spot) + var(--fore-y) + var(--d) * 0.3);
+  left: 50%;
+}
+.dust i {
+  position: absolute;
+  width: calc(var(--d) * 0.3 * var(--s));
+  height: calc(var(--d) * 0.3 * var(--s));
+  margin: calc(var(--d) * -0.15 * var(--s));
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: #fff4dc;
+  animation: puff 0.55s ease-out both;
+}
+.dust[data-small='true'] i {
+  scale: 0.6;
+}
+.confetti {
+  position: absolute;
+  bottom: 60%;
+  left: 50%;
+}
+.confetti i {
+  position: absolute;
+  width: calc(var(--stand) * 0.07);
+  height: calc(var(--stand) * 0.11);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--c);
+  animation: burst 1.5s var(--d) cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+.rain {
+  position: absolute;
+  bottom: 78%;
+  left: 14%;
+  width: 72%;
+  overflow: visible;
+  animation: gather 0.4s var(--pop) both;
+}
+.rain path[style] {
+  animation: pour 0.5s linear infinite;
+}
+
+/* ---- Portrait: the corners frame the coin, the sky gets the height ---- */
+@container (max-aspect-ratio: 1) {
+  .backdrop,
+  .ground,
+  .flight {
+    --d: min(35cqw, 23cqh, 300px);
+    --zoom: 0.52;
+    --fore-y: 16cqh;
+    --stand: min(31cqw, 22cqh, 260px);
+    --spot: 58cqh;
+    --rise: 29cqh;
+  }
+  .corner {
+    bottom: calc(100cqh - var(--spot) - 12cqh);
+    left: 1.5cqw;
+  }
+  .corner[data-mirrored='true'] {
+    right: 1.5cqw;
+  }
+  .banner {
+    top: clamp(58px, 8.4cqh, 90px);
+  }
+  .card {
+    flex-direction: column;
+    gap: 2px;
+    height: calc(var(--stand) * 0.62);
+  }
+  .card svg {
+    height: 66%;
+  }
+  .tag {
+    bottom: calc(var(--stand) * 0.74);
+  }
+  .controls {
+    bottom: clamp(18px, 4cqh, 44px);
+  }
+}
+@container (max-height: 640px) and (max-aspect-ratio: 1) {
+  .backdrop,
+  .ground,
+  .flight {
+    --d: min(33cqw, 23cqh);
+    --rise: 19cqh;
+  }
+}
+@container (max-height: 420px) {
+  .rain {
+    bottom: 60%;
+    left: 34%;
+  }
+  .corner[data-mirrored='true'] .rain {
+    left: -8%;
+  }
+  .backdrop,
+  .ground,
+  .flight {
+    --stand: min(24cqw, 38cqh);
+    --spot: 55cqh;
+    --rise: 17cqh;
+  }
+  .banner strong {
+    font-size: 32px;
+  }
+  .banner {
+    top: 6px;
+  }
+  .banner span {
+    margin-top: 0;
+    font-size: 14px;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-50%) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+@keyframes slap {
+  from {
+    transform: translateX(-50%) rotate(20deg) scale(2);
+    opacity: 0;
+  }
+}
+@keyframes puff {
+  from {
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--x) * var(--d) * 0.95), -14px) scale(1.15);
+    opacity: 0;
+  }
+}
+@keyframes burst {
+  from {
+    transform: scale(0.3);
+  }
+  35% {
+    transform: translate(calc(var(--x) * var(--stand) * 0.7), calc(var(--y) * var(--stand) * -1.1))
+      rotate(var(--r));
+    animation-timing-function: ease-in;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--x) * var(--stand) * 0.95), calc(var(--stand) * 0.7))
+      rotate(calc(var(--r) * 4));
+    opacity: 0;
+  }
+}
+@keyframes gather {
+  from {
+    transform: translateY(-40%) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes pour {
+  from {
+    transform: translate(3px, -14px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-14px, 46px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .park * {
+    animation: none !important;
+  }
+  .dust,
+  .confetti {
+    display: none;
+  }
+}

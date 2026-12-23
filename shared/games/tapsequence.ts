@@ -17,6 +17,9 @@ interface State {
   progress: Record<string, number>
   finishedAt: Record<string, number>
   slipped: string | null
+  /** The round's own clock, so a view can say how far the pattern has got. */
+  now: () => number
+  shownAt: number
 }
 
 export interface TapSequenceView {
@@ -27,6 +30,8 @@ export interface TapSequenceView {
   /** Only sent while it is being shown, and again once the game is over. */
   sequence: number[] | null
   stepMs: number
+  /** Time since this pattern started, so someone who arrives late can catch up. */
+  elapsedMs: number
   progress: Record<string, number>
   /** Who pressed the wrong pad. */
   slipped: string | null
@@ -35,6 +40,7 @@ export interface TapSequenceView {
 function startLevel(ctx: GameContext, state: State): void {
   const length = FIRST_LENGTH + state.level - 1
   state.phase = 'watch'
+  state.shownAt = ctx.now()
   state.sequence = Array.from({ length }, () => randomInt(ctx.random, 0, PAD_COUNT - 1))
   state.progress = perPlayer(ctx.players, () => 0)
   state.finishedAt = {}
@@ -62,6 +68,8 @@ export const tapsequence: GameRules<State, TapSequenceView> = {
       progress: {},
       finishedAt: {},
       slipped: null,
+      now: ctx.now,
+      shownAt: 0,
     }
     startLevel(ctx, state)
     return state
@@ -105,6 +113,7 @@ export const tapsequence: GameRules<State, TapSequenceView> = {
     phase: state.phase,
     sequence: state.phase === 'watch' || state.phase === 'done' ? state.sequence : null,
     stepMs: stepMs(state.level),
+    elapsedMs: state.now() - state.shownAt,
     progress: state.progress,
     slipped: state.slipped,
   }),

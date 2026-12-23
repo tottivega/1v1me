@@ -1,4 +1,4 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import type { GameId } from '@shared/catalog'
 import type { StageProps } from './types'
 
@@ -22,12 +22,36 @@ const LOADERS: Record<GameId, () => Promise<{ default: AnyStage }>> = {
   tapsequence: () => import('./tapsequence/TapSequence'),
 }
 
-export const STAGES = Object.fromEntries(
-  Object.entries(LOADERS).map(([id, load]) => [id, lazy(load)]),
-) as Record<GameId, LazyExoticComponent<AnyStage>>
+const loaded: Partial<Record<GameId, AnyStage>> = {}
+
+async function load(id: GameId): Promise<AnyStage> {
+  return (loaded[id] ??= (await LOADERS[id]()).default)
+}
 
 export function preloadStage(id: GameId): void {
-  LOADERS[id]().catch(() => {
-    // The real render will retry, and show the reload screen if that fails too.
-  })
+  // A failure here is retried when the round needs the stage.
+  load(id).catch(() => {})
+}
+
+/**
+ * The stage for a game, or null while it downloads. Throws if it cannot be had.
+ *
+ * Not `React.lazy`: Suspense holds back a reveal for about 300 ms even when the
+ * module is ready, and in these games that is time taken from the player.
+ */
+export function useStage(id: GameId): AnyStage | null {
+  const [, setArrived] = useState<GameId>()
+  const [error, setError] = useState<unknown>()
+  useEffect(() => {
+    let gone = false
+    load(id).then(
+      () => !gone && setArrived(id),
+      (reason: unknown) => !gone && setError(reason),
+    )
+    return () => {
+      gone = true
+    }
+  }, [id])
+  if (error) throw error
+  return loaded[id] ?? null
 }
