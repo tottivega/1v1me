@@ -104,4 +104,62 @@ it('keeps the socket it has when a replacement is turned away', async () => {
   connection.close()
 })
 
+/** Records every socket the client opens, and can keep one from hearing the server. */
+function spyOnSockets() {
+  const made: Array<NodeSocket & { deaf?: boolean; flush: () => void }> = []
+  class Spied extends NodeSocket {
+    deaf = false
+    private held: unknown[][] = []
+    constructor(url: string) {
+      super(url)
+      made.push(this)
+    }
+    override emit(event: string | symbol, ...args: unknown[]): boolean {
+      if (event !== 'message' || !this.deaf) return super.emit(event, ...args)
+      this.held.push(args)
+      return true
+    }
+    flush() {
+      this.deaf = false
+      for (const args of this.held) this.emit('message', ...args)
+    }
+  }
+  vi.stubGlobal('WebSocket', Spied)
+  return made
+}
+
+async function halfReplaced() {
+  const made = spyOnSockets()
+  const player = join()
+  await vi.waitFor(() => expect(player.welcomes()).toHaveLength(1))
+  const real = performance.now.bind(performance)
+  vi.spyOn(performance, 'now').mockImplementation(() => real() + 200_000)
+  player.connection.refresh!()
+  made[1]!.deaf = true
+  // The server has given the seat to the replacement, which does not know yet.
+  await new Promise((resolve) => setTimeout(resolve, 150))
+  return { made, ...player }
+}
+
+it('comes back when a replacement dies after taking the seat', async () => {
+  const { made, connection, inbox, welcomes } = await halfReplaced()
+  made[1]!.terminate()
+  await vi.waitFor(() => expect(welcomes()).toHaveLength(2), 3000)
+  expect(new Set(welcomes()).size).toBe(1)
+  expect(inbox.some((m) => m.type === 'error')).toBe(false)
+  connection.close()
+})
+
+it.each([50, 600])('survives the old socket dying %i ms before the new one answers', async (ms) => {
+  const { made, connection, inbox, statuses } = await halfReplaced()
+  made[0]!.terminate()
+  await new Promise((resolve) => setTimeout(resolve, ms))
+  made[1]!.flush()
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  expect(sockets()).toHaveLength(1)
+  expect(statuses.at(-1)).toBe('online')
+  expect(inbox.some((m) => m.type === 'error')).toBe(false)
+  connection.close()
+})
+
 const sockets = () => [...app.sockets.clients]

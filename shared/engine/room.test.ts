@@ -364,6 +364,20 @@ describe('moving to another process', () => {
   })
 })
 
+it('gives everyone time to return after a move, however often they dropped before', () => {
+  const { room, ann, bob, join } = playing()
+  for (let i = 0; i < 12; i++) {
+    room.disconnect(ann.id)
+    join('Ann', { token: ann.token })
+  }
+  const moved = setup(room.snapshot())
+  room.dispose()
+  moved.join('Bob', { token: bob.token })
+  vi.advanceTimersByTime(3000)
+  moved.join('Ann', { token: ann.token })
+  expect(moved.room.view()).toMatchObject({ phase: 'intro', waitingFor: null })
+})
+
 describe('untrusted text and settings', () => {
   it('cleans nicknames', () => {
     expect(cleanNickname('  a \u0000 \n b\u202e  ')).toBe('a b')

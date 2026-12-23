@@ -83,6 +83,7 @@ export function Room({ onLeave, onRetry }: { onLeave: () => void; onRetry: () =>
 
   // Only a running match has something to lose.
   const askFirst = role === 'player' && room.phase !== 'lobby' && room.phase !== 'match_end'
+  if (leaving && !askFirst) setLeaving(false)
   const leave = () => (askFirst ? setLeaving(true) : onLeave())
   return (
     <>
@@ -95,7 +96,7 @@ export function Room({ onLeave, onRetry }: { onLeave: () => void; onRetry: () =>
       ) : (
         <MatchView room={room} onLeave={leave} />
       )}
-      {leaving && askFirst && (
+      {leaving && (
         <Dialog title="Leave the match?" onClose={() => setLeaving(false)}>
           <p>Your rival wins if you leave now.</p>
           <Button onClick={() => setLeaving(false)}>Keep playing</Button>

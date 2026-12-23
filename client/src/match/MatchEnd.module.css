@@ -27,6 +27,11 @@
   margin-bottom: -10px;
   animation: rise 0.6s var(--pop) both;
 }
+.level {
+  width: min(280px, 42vw, 32vh);
+  aspect-ratio: 1;
+  margin-bottom: -8px;
+}
 .loser {
   align-self: flex-end;
   width: min(150px, 26vw, 18vh);

@@ -50,6 +50,8 @@ export function openSocket({
   let heardAt = performance.now()
   let openedAt = performance.now()
   let replacement: WebSocket | null = null
+  /** The seat already went to the replacement. */
+  let seatMoved = false
 
   const listen = (current: WebSocket) => {
     socket = current
@@ -59,7 +61,10 @@ export function openSocket({
       if (current !== socket || closed) return
       const message = JSON.parse(String(event.data)) as ServerMessage
       // While we replace this socket, "your seat moved" is about ourselves.
-      if (replacement && message.type === 'error') return
+      if (replacement && message.type === 'error') {
+        seatMoved ||= message.code === 'seat_moved'
+        return
+      }
       onMessage(message)
     }
     current.onclose = () => {
@@ -71,6 +76,9 @@ export function openSocket({
 
   const connect = () => {
     clearTimeout(retry)
+    if (replacement) hangUp(replacement)
+    replacement = null
+    seatMoved = false
     const current = new WebSocket(socketUrl())
     listen(current)
     current.onopen = () => {
@@ -86,8 +94,11 @@ export function openSocket({
     replacement = next
     const giveUp = () => {
       clearTimeout(timeout)
-      if (replacement === next) replacement = null
       hangUp(next)
+      if (replacement !== next) return
+      replacement = null
+      // Too late to stay: the server no longer listens to the old socket. Start afresh.
+      if (seatMoved) socket.close()
     }
     const timeout = setTimeout(giveUp, RENEW_TIMEOUT_MS)
     next.onopen = () => next.send(JSON.stringify(hello()))
@@ -100,6 +111,12 @@ export function openSocket({
       const old = socket
       clearTimeout(timeout)
       replacement = null
+      seatMoved = false
+      if (old.readyState !== WebSocket.OPEN) {
+        // It died in the meantime, and a retry may be on its way.
+        clearTimeout(retry)
+        onStatus('online')
+      }
       listen(next)
       next.onmessage?.(event)
       old.close()

@@ -65,7 +65,10 @@ interface Player {
   seatTimer: Timer | null
   /** Time this player may still be away during this match. */
   patienceMs: number
+  /** null for someone who is here, or whose absence is not their doing. */
   droppedAt: number | null
+  /** Gave up the seat. Only listed because the result is still on screen. */
+  gone: boolean
 }
 
 interface Spectator {
@@ -153,8 +156,8 @@ export class Room {
   private readonly life = new Scheduler()
   private emptyTimer: Timer | null = null
   private idleTimer: Timer | null = null
-  private waiting: { playerId: string; timer: Timer } | null = null
-  private hasClosed = false
+  private waiting: { playerId: string; timer: Timer; totalMs: number } | null = null
+  private closed = false
   private readonly random: Random
 
   constructor(
@@ -208,6 +211,7 @@ export class Room {
       seatTimer: null,
       patienceMs: TIMING.awayPerMatchMs,
       droppedAt: null,
+      gone: false,
     }
     this.players.push(player)
     this.welcome(player)
@@ -223,6 +227,11 @@ export class Room {
     this.changed()
     this.sendGame(spectatorId)
     return { ok: true, playerId: spectatorId }
+  }
+
+  /** For the host of the room, so that someone entering twice stays one player. */
+  tokenOf(playerId: string): string | undefined {
+    return this.player(playerId)?.token
   }
 
   /** The connection dropped. They may come back. */
@@ -250,10 +259,6 @@ export class Room {
     player.connected = false
     if (this.inMatch) this.forfeit(player)
     this.vacate(player)
-  }
-
-  get isClosed(): boolean {
-    return this.hasClosed
   }
 
   get memberCount(): number {
@@ -285,7 +290,7 @@ export class Room {
   // ── Messages ────────────────────────────────────────────────────────────────
 
   handle(memberId: string, message: ClientMessage): void {
-    if (this.hasClosed) return
+    if (this.closed) return
     this.touchIdle()
 
     if (message.type === 'emote') return this.emote(memberId, message.emote)
@@ -518,9 +523,13 @@ export class Room {
     if (this.waiting) return
     this.phaseTimers.pause()
     this.round?.pause()
-    const patience = Math.min(TIMING.reconnectMs, Math.max(0, player.patienceMs))
+    const patience =
+      player.droppedAt === null
+        ? TIMING.reconnectMs
+        : Math.min(TIMING.reconnectMs, Math.max(0, player.patienceMs))
     this.waiting = {
       playerId: player.id,
+      totalMs: patience,
       timer: this.life.after(patience, () => {
         this.waiting = null
         // With nobody left there is no one to award the match to.
@@ -558,13 +567,14 @@ export class Room {
   private vacate(player: Player): void {
     player.seatTimer?.cancel()
     player.token = this.deps.createId()
+    player.gone = true
     if (this.phase === 'match_end') {
       const rival = this.players.find((p) => p !== player)
       if (rival?.connected && rival.rematch) return this.returnToLobby()
     } else {
       this.players = this.players.filter((p) => p !== player)
     }
-    if (this.players.length === 0 && this.spectators.size === 0) return this.close()
+    if (this.memberCount === 0 && this.players.every((p) => p.gone)) return this.close()
     this.changed()
   }
 
@@ -605,7 +615,7 @@ export class Room {
       clock: this.clockView(),
       waitingFor: this.waiting && {
         playerId: this.waiting.playerId,
-        clock: { remainingMs: this.waiting.timer.remaining(), totalMs: TIMING.reconnectMs },
+        clock: { remainingMs: this.waiting.timer.remaining(), totalMs: this.waiting.totalMs },
       },
     }
   }
@@ -625,7 +635,7 @@ export class Room {
   }
 
   private changed(): void {
-    if (this.hasClosed) return
+    if (this.closed) return
     this.watchForEmpty()
     const room = this.view()
     for (const id of this.memberIds()) this.deps.send(id, { type: 'room', room })
@@ -693,7 +703,7 @@ export class Room {
   }
 
   close(): void {
-    if (this.hasClosed) return
+    if (this.closed) return
     for (const id of this.memberIds()) {
       this.deps.send(id, { type: 'error', code: 'room_closed', message: 'This room has closed.' })
     }
@@ -703,7 +713,7 @@ export class Room {
 
   /** Stops everything without telling anyone. The room may live on elsewhere. */
   dispose(): void {
-    this.hasClosed = true
+    this.closed = true
     this.round?.dispose()
     this.phaseTimers.dispose()
     this.life.dispose()
@@ -770,6 +780,7 @@ export class Room {
       lastEmoteAt: -Infinity,
       seatTimer: null,
       droppedAt: null,
+      gone: false,
     }))
     room.match = snapshot.match && {
       ...snapshot.match,

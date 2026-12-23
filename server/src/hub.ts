@@ -51,6 +51,8 @@ interface LocalSession extends Session {
   hostId: string | null
   /** Entering a room is asynchronous; later messages wait their turn. */
   queue: Promise<void>
+  /** Already on its way back into a room that moved. */
+  returning: boolean
   closed: boolean
 }
 
@@ -75,7 +77,8 @@ type Wire =
   | { kind: 'gone'; roomId: string; from: Address }
   | { kind: 'alive'; roomId: string; from: Address[] }
   | { kind: 'server'; sessionId: string; message: ServerMessage }
-  | { kind: 'moved'; roomId: string }
+  /** Without a session it concerns everyone in the room. */
+  | { kind: 'moved'; roomId: string; sessionId?: string }
 
 const keyOf = (address: Address) => `${address.instanceId}/${address.sessionId}`
 
@@ -126,6 +129,7 @@ export class Hub {
       entry: null,
       hostId: null,
       queue: Promise.resolve(),
+      returning: false,
       closed: false,
     }
     this.sessions.set(session.id, session)
@@ -226,6 +230,13 @@ export class Hub {
       return
     }
 
+    if (!this.hosted.has(roomId)) {
+      // The claim that led here may have been let go since.
+      await this.leaving.get(roomId)
+      if ((await this.directory.claim(roomId)) !== this.directory.instanceId) {
+        return this.redirect(roomId, from)
+      }
+    }
     const joining = message.type === 'join'
     const hosted = await this.open(roomId, joining)
     if (!hosted) return this.sendTo(from, errorMessage(joining ? 'server_full' : 'room_not_found'))
@@ -244,7 +255,7 @@ export class Hub {
     const result =
       message.type === 'watch'
         ? hosted.room.watch(memberId!, message.nickname)
-        : hosted.room.join(message)
+        : hosted.room.join(before ? { ...message, token: hosted.room.tokenOf(before) } : message)
     this.entering = null
     if (!result.ok) return this.sendTo(from, errorMessage(result.code))
     this.attach(hosted, result.playerId, from)
@@ -253,8 +264,9 @@ export class Hub {
 
   /** Someone here is unknown: the room moved without them hearing. They enter again. */
   private async redirect(roomId: string, from: Address): Promise<void> {
-    if (from.instanceId === this.directory.instanceId) return
-    const wire: Wire = { kind: 'moved', roomId }
+    const { instanceId, sessionId } = from
+    if (instanceId === this.directory.instanceId) return this.follow(roomId, sessionId)
+    const wire: Wire = { kind: 'moved', roomId, sessionId }
     await this.directory.publish(from.instanceId, wire)
   }
 
@@ -446,9 +458,15 @@ export class Hub {
   }
 
   /** Finds the room's new host and takes this instance's sessions there. */
-  private follow(roomId: string): void {
+  private follow(roomId: string, sessionId?: string): void {
     for (const session of this.localSessionsIn(roomId)) {
-      this.enqueue(session, () => this.enter(session))
+      if (session.returning || (sessionId && session.id !== sessionId)) continue
+      session.returning = true
+      this.enqueue(session, async () => {
+        session.returning = false
+        // They may have gone elsewhere while this waited its turn.
+        if (session.entry?.roomId === roomId) await this.enter(session)
+      })
     }
   }
 
@@ -516,15 +534,15 @@ export class Hub {
         const hosted = this.hosted.get(wire.roomId)
         const members = wire.from.map((address) => hosted && this.memberAt(hosted, address))
         for (const id of members) if (id) hosted?.heardFrom.set(id, performance.now())
-        const stranger = wire.from.find((_, i) => !members[i])
-        if (stranger) await this.redirect(wire.roomId, stranger)
+        const strangers = wire.from.filter((_, i) => !members[i])
+        await Promise.all(strangers.map((stranger) => this.redirect(wire.roomId, stranger)))
         return
       }
       case 'server':
         this.sessions.get(wire.sessionId)?.send(wire.message)
         return
       case 'moved':
-        return this.follow(wire.roomId)
+        return this.follow(wire.roomId, wire.sessionId)
     }
   }
 

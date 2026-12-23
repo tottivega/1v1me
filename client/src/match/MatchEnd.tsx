@@ -21,9 +21,9 @@ export function MatchEnd({ room, onLeave }: { room: RoomView; onLeave: () => voi
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null)
 
   useEffect(() => {
-    if (me === null || iWon) sfx.matchWin()
-    else if (match.winnerId) sfx.matchLose()
-    else sfx.draw()
+    if (!match.winnerId) sfx.draw()
+    else if (me === null || iWon) sfx.matchWin()
+    else sfx.matchLose()
   }, [me, iWon, match.winnerId])
 
   if (!right) return null
@@ -54,16 +54,27 @@ export function MatchEnd({ room, onLeave }: { room: RoomView; onLeave: () => voi
             />
           </div>
         )}
-        {loser && (
+        {winner && loser && (
           <div className={styles.loser}>
             <Fighter
               id={loser.fighter}
               side={sideOf(room, loser.id)}
-              mood={winner ? 'hurt' : 'worried'}
+              mood="hurt"
               flip={loser.id === right.id}
             />
           </div>
         )}
+        {!winner &&
+          [left, right].map((player) => (
+            <div key={player.id} className={styles.level}>
+              <Fighter
+                id={player.fighter}
+                side={sideOf(room, player.id)}
+                mood="worried"
+                flip={player === right}
+              />
+            </div>
+          ))}
       </div>
 
       <section className={styles.sheet}>
