@@ -32,9 +32,8 @@ export default function CoinFlip({
   const canCall = phase === 'call' && !watching && !result
 
   const call = (side: Side) => {
-    if (!canCall || asked) return
+    if (!canCall || asked || !send('call', { side })) return
     setAsked(side)
-    send('call', { side })
     sfx.tap()
   }
   useEffect(() => {

@@ -672,7 +672,7 @@
   .race span,
   .dipped,
   .drench {
-    animation: none;
+    animation: none !important;
   }
   .blob {
     display: none;

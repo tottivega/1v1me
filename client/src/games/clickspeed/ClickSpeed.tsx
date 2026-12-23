@@ -26,9 +26,8 @@ export default function ClickSpeed({
   const theirs = view.clicks[rival.id]!
 
   const thrust = () => {
-    if (watching || result) return
+    if (!send('click')) return
     setMine((n) => n + 1)
-    send('click')
     notes({ f: 240 + Math.min(count, 120) * 6, t: 0.05, type: 'square', gain: 0.09 })
     noise({ f: [500, 1800], t: 0.06, gain: 0.16 })
   }
@@ -41,6 +40,8 @@ export default function ClickSpeed({
 
   // The sky follows whoever leads, so both rockets always stay in frame.
   const lead = Math.max(count, theirs)
+  const winner = [me, rival].find((p) => p.id === result?.winnerId)
+  const level = count === theirs
   return (
     <div className={styles.sky}>
       <Sky altitude={Math.min(1, lead / SUMMIT)} />
@@ -48,6 +49,11 @@ export default function ClickSpeed({
         <Lane player={me} side="left" clicks={count} lead={lead} result={result} />
         <Lane player={rival} side="right" clicks={theirs} lead={lead} result={result} />
       </div>
+      {level && winner && (
+        <p className={styles.level}>
+          Level, but {winner === me && !watching ? 'you' : winner.nickname} got there first
+        </p>
+      )}
       <div className={styles.controls}>
         {watching ? null : (
           <button
@@ -59,6 +65,8 @@ export default function ClickSpeed({
               event.preventDefault()
               thrust()
             }}
+            // Screen readers press without a pointer.
+            onClick={(event) => event.detail === 0 && thrust()}
           >
             <span>Mash</span>
           </button>

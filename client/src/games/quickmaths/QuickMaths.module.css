@@ -324,6 +324,10 @@
   }
 }
 
+.verdict[data-long='true'] {
+  font-size: min(5.1cqw, 17cqh);
+}
+
 /* Pupils */
 .seat {
   --size: min(36cqw, 21cqh, 210px);
@@ -801,6 +805,6 @@
   .last,
   .caret,
   .pad.pad {
-    animation: none;
+    animation: none !important;
   }
 }

@@ -2,10 +2,10 @@ import { useId, type ReactNode } from 'react'
 
 const INK = '#1b1340'
 
-/** Every wire has its own colour, its own pattern and its own number. */
+/** Every wire has its own color, its own pattern and its own number. */
 interface Wire {
   name: string
-  colour: string
+  color: string
   /** Down a 60 x 240 board, longer than it so the ends never show. */
   path: string
   width?: number
@@ -28,49 +28,49 @@ const over = (stroke: string, strokeWidth: number, strokeDasharray?: string, cap
   }
 
 export const WIRES: Wire[] = [
-  { name: 'red', colour: '#ff3d5a', path: 'M30-20C18 40 42 80 30 120S18 200 30 260' },
+  { name: 'red', color: '#ff3d5a', path: 'M30-20C18 40 42 80 30 120S18 200 30 260' },
   {
     name: 'striped blue',
-    colour: '#3aa0ff',
+    color: '#3aa0ff',
     path: 'M30-20C42 40 18 80 30 120S42 200 30 260',
     mark: over('#fff', 14, '9 13'),
   },
   {
     name: 'zigzag green',
-    colour: '#22b868',
+    color: '#22b868',
     path: 'M30-24 18-12 42 12 18 36 42 60 18 84 42 108 18 132 42 156 18 180 42 204 18 228 42 252',
     width: 11,
   },
   {
     name: 'dotted yellow',
-    colour: '#ffd22e',
+    color: '#ffd22e',
     path: 'M30-20C20 40 40 80 30 120S20 200 30 260',
     width: 17,
     mark: over(INK, 7, '0 16', 'round'),
   },
   {
     name: 'twin purple',
-    colour: '#a66bff',
+    color: '#a66bff',
     path: 'M30-20C40 40 20 80 30 120S40 200 30 260',
     width: 19,
     mark: over(INK, 5),
   },
   {
     name: 'curly pink',
-    colour: '#ff8ac4',
+    color: '#ff8ac4',
     path: 'M30-32c22 8 22 24 0 24s-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38-22-14 0-14 22 38 0 38',
     width: 8,
   },
   {
     name: 'checked white',
-    colour: '#fff',
+    color: '#fff',
     path: 'M30-20C18 40 42 80 30 120S18 200 30 260',
     width: 17,
     mark: over(INK, 17, '12 12'),
   },
   {
     name: 'thin orange',
-    colour: '#ff8a2a',
+    color: '#ff8a2a',
     path: 'M30-20C46 30 10 70 30 120S50 200 30 260',
     width: 7,
   },
@@ -81,7 +81,7 @@ function Strand({ wire }: { wire: Wire }) {
   return (
     <g fill="none" strokeLinejoin="round">
       <path d={wire.path} stroke={INK} strokeWidth={width + 9} />
-      <path d={wire.path} stroke={wire.colour} strokeWidth={width} />
+      <path d={wire.path} stroke={wire.color} strokeWidth={width} />
       {wire.mark?.(wire.path)}
     </g>
   )

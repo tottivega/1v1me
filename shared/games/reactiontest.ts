@@ -63,7 +63,7 @@ export const reactiontest: GameRules<State, ReactionView> = {
     if (state.times[playerId] !== undefined) return
 
     // The client says "early" when it had not seen the signal yet, even if the
-    // signal went out while its message was travelling.
+    // signal went out while its message was traveling.
     if (state.phase === 'steady' || input.early === true) {
       state.early = playerId
       state.phase = 'done'

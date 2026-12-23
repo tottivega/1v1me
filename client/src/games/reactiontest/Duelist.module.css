@@ -148,6 +148,6 @@
 @media (prefers-reduced-motion: reduce) {
   .duelist *,
   .duelist[data-mood='happy'] .hat {
-    animation: none;
+    animation: none !important;
   }
 }

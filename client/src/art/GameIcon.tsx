@@ -10,7 +10,7 @@ const line = {
 } as const
 
 interface Icon {
-  /** The tile colour, close to the stage the game is played on. */
+  /** The tile color, close to the stage the game is played on. */
   tile: string
   art: ReactNode
 }
@@ -240,7 +240,7 @@ const ICONS: Record<GameId, Icon> = {
 
 export const gameTile = (id: GameId): string => ICONS[id].tile
 
-/** A game's emblem on its coloured tile. */
+/** A game's emblem on its colored tile. */
 export function GameIcon({ id, className }: { id: GameId; className?: string }) {
   const { tile, art } = ICONS[id]
   return (

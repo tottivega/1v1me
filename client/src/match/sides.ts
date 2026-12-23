@@ -1,7 +1,7 @@
 import type { PlayerView, RoomView } from '@shared/protocol'
 import type { Mood, Side } from '../art/Fighter'
 
-/** Join order decides the colour, so both players agree on who is blue. */
+/** Join order decides the color, so both players agree on who is blue. */
 export function sideOf(room: RoomView, playerId: string): Side {
   return room.players[0]?.id === playerId ? 'blue' : 'orange'
 }

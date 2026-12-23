@@ -4,7 +4,6 @@ import { Fighter, type Mood } from '../../art/Fighter'
 import { noise, notes, sfx } from '../../lib/sound'
 import { useStageKeys } from '../../lib/useStageKeys'
 import { moodAfter } from '../../match/sides'
-import { useStore } from '../../store'
 import type { Contender, StageProps } from '../types'
 import { HandArt, Sleeve, type Pose } from './Hand'
 import styles from './RockPaperScissors.module.css'
@@ -22,12 +21,6 @@ const KEYS: Record<string, Hand> = {
   1: 'rock',
   2: 'paper',
   3: 'scissors',
-}
-
-/** The rules ignore input while the match waits for someone, so the stage must too. */
-const isPaused = () => {
-  const { frozenAt, status } = useStore.getState()
-  return frozenAt !== null || status === 'offline'
 }
 
 /** The reveal in beats: three pumps, the throw, the attack, and the hit. */
@@ -96,9 +89,8 @@ export default function RockPaperScissors({
   const chosen = view.picks[me.id] ?? (tapped?.throwNum === view.throwNum ? tapped.hand : undefined)
   const canPick = !watching && !revealing && !result && !chosen
   const choose = (hand: Hand) => {
-    if (!canPick || isPaused()) return
+    if (!canPick || !send('pick', { hand })) return
     setTapped({ throwNum: view.throwNum, hand })
-    send('pick', { hand })
     noise({ f: [900, 260], t: 0.07, gain: 0.35 })
     notes({ f: 392, t: 0.07 }, { f: 587, t: 0.12, at: 0.06 })
   }
@@ -128,7 +120,8 @@ export default function RockPaperScissors({
       if (player !== winner && attack === 'scissors' && hit) pose = 'cut'
     }
     let mood: Mood = revealing ? 'focus' : locked ? 'focus' : 'idle'
-    if (hit) mood = winnerId ? moodAfter(winnerId, player.id) : 'worried'
+    const taker = winnerId ?? result?.winnerId
+    if (hit) mood = taker ? moodAfter(taker, player.id) : 'worried'
     const wins = view.wins[player.id]! - (player === winner && revealing && !hit ? 1 : 0)
     return { player, act, pose, mood, locked, wins, winsNeeded: view.winsNeeded, revealing }
   }
@@ -146,6 +139,7 @@ export default function RockPaperScissors({
         <Headline
           {...{ view, me, rival, watching, beat, winner, winningHand, losingHand }}
           chosen={!!chosen}
+          champion={[me, rival].find((p) => p.id === result?.winnerId) ?? null}
           decided={!!result}
         />
         {hit && attack !== 'paper' && (attack || !winnerId) && (
@@ -288,13 +282,19 @@ interface HeadlineProps {
   losingHand: Hand | undefined
   chosen: boolean
   decided: boolean
+  /** Who took the round, once it is over. */
+  champion: Contender | null
 }
 
 function Headline(props: HeadlineProps) {
   const [big, small] = words(props)
   return (
     <div className={styles.headline} role="status">
-      <strong key={big} data-shout={props.beat >= 0 && props.beat < HIT}>
+      <strong
+        key={big}
+        data-shout={props.beat >= 0 && props.beat < HIT}
+        data-long={big.length > 18}
+      >
         {big}
       </strong>
       {small && <span key={small}>{small}</span>}
@@ -313,6 +313,7 @@ function words({
   losingHand,
   chosen,
   decided,
+  champion,
 }: HeadlineProps): [string, string?] {
   if (beat < 0) {
     if (watching) return [`Throw ${view.throwNum}`, 'Both pick in secret']
@@ -322,8 +323,10 @@ function words({
   if (beat < THROW) return [NAME[HANDS[beat]!]]
   if (beat < HIT) return ['Show!']
   if (!winner) {
-    const again = decided ? 'Still nothing in it' : 'Throw again'
-    return [view.locked.length === 0 ? 'Nobody picked' : 'Tie', again]
+    const taker =
+      champion && (champion === me && !watching ? 'You take' : `${champion.nickname} takes`)
+    const afterTie = taker ? `${taker} the round` : decided ? 'Still nothing in it' : 'Throw again'
+    return [view.locked.length === 0 ? 'Nobody picked' : 'Tie', afterTie]
   }
   const who = winner === me && !watching ? 'You take' : `${winner.nickname} takes`
   const prize = `${who} the ${decided ? 'round' : 'throw'}`

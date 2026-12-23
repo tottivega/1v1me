@@ -4,7 +4,6 @@ import type { Mood } from '../../art/Fighter'
 import { noise, notes, sfx } from '../../lib/sound'
 import { useStageKeys } from '../../lib/useStageKeys'
 import { moodAfter } from '../../match/sides'
-import { useStore } from '../../store'
 import type { Contender, StageProps } from '../types'
 import { Net } from './Net'
 import { Ball, Player } from './Player'
@@ -20,12 +19,6 @@ const KEYS: Record<string, Zone> = {
   1: 'left',
   2: 'center',
   3: 'right',
-}
-
-/** The rules ignore input while the match waits for someone, so the stage must too. */
-const isPaused = () => {
-  const { frozenAt, status } = useStore.getState()
-  return frozenAt !== null || status === 'offline'
 }
 
 /** The kick in beats: run up, strike, arrive, and settle, which only the stylesheet reads. */
@@ -96,9 +89,8 @@ export default function Penalty({
     : (view.picks[me.id] ?? (tapped?.kick === view.kick ? tapped.zone : undefined))
   const canPick = !watching && !revealing && !result && !chosen
   const choose = (zone: Zone) => {
-    if (!canPick || isPaused()) return
+    if (!canPick || !send('aim', { zone })) return
     setTapped({ kick: view.kick, zone })
-    send('aim', { zone })
     noise({ f: [900, 260], t: 0.07, gain: 0.3 })
     notes({ f: 392, t: 0.07 }, { f: 587, t: 0.12, at: 0.06 })
   }

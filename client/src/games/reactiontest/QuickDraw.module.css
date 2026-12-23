@@ -244,6 +244,6 @@
   .words strong,
   .words .draw,
   .time {
-    animation: none;
+    animation: none !important;
   }
 }

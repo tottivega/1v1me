@@ -46,11 +46,11 @@ export default function DeadStop({
     }
   }, [running, attempt])
 
-  // A pause stops the clock: push zero back by however long it lasted.
+  // A pause stops the clock. The view that ends it says where the clock now stands.
   useEffect(() => {
     if (frozenAt === null) return
     return () => {
-      zero.current += performance.now() - frozenAt
+      zero.current = performance.now() - elapsedAtStart.current
     }
   }, [frozenAt])
 
@@ -83,8 +83,7 @@ export default function DeadStop({
   const done = (id: string) => view.stopped.includes(id) || (id === me.id && stoppedIn === attempt)
   const canStop = !watching && running && !done(me.id) && !result
   const stop = () => {
-    if (!canStop || frozenAt !== null) return
-    send('stop', { ms: performance.now() - zero.current })
+    if (!canStop || !send('stop', { ms: performance.now() - zero.current })) return
     setStoppedIn(attempt)
     noise({ f: [3200, 900], t: 0.05, gain: 0.5 })
     notes({ f: 330, t: 0.08, type: 'square', gain: 0.2 })

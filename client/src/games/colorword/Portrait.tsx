@@ -8,11 +8,21 @@ export function Portrait({
   winner,
   mine,
   pair,
+  level,
 }: {
   winner: Contender | null
   mine: boolean
   pair: [Contender, Contender]
+  /** Same score, so the winner was the one who reached it first. */
+  level: boolean
 }) {
+  const plaque = !winner
+    ? 'Dead even'
+    : level
+      ? `Level, but ${mine ? 'you were' : `${winner.nickname} was`} faster`
+      : mine
+        ? 'You are a masterpiece'
+        : `${winner.nickname} is a masterpiece`
   const sitters = winner ? [winner] : pair
   return (
     <div className={styles.portrait}>
@@ -39,13 +49,7 @@ export function Portrait({
           </div>
         ))}
       </div>
-      <p className={styles.plaque}>
-        {winner
-          ? mine
-            ? 'You are a masterpiece'
-            : `${winner.nickname} is a masterpiece`
-          : 'Dead even'}
-      </p>
+      <p className={styles.plaque}>{plaque}</p>
     </div>
   )
 }

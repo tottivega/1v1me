@@ -17,7 +17,7 @@ const bang = () => {
   notes({ f: [260, 60], t: 0.16, type: 'square', gain: 0.3 })
 }
 
-/** High noon. Nobody moves until the whole street changes colour. */
+/** High noon. Nobody moves until the whole street changes color. */
 export default function QuickDraw({
   view,
   me,
@@ -45,14 +45,14 @@ export default function QuickDraw({
     if (watching || shot || view.phase === 'done') return
     const seen = signalAt.current
     if (seen === null) {
+      if (!send('hit', { early: true })) return
       setShot({ ms: null })
-      send('hit', { early: true })
       notes({ f: [900, 200], t: 0.12, type: 'square', gain: 0.2 })
       return
     }
     const ms = performance.now() - seen
+    if (!send('hit', { ms })) return
     setShot({ ms })
-    send('hit', { ms })
     bang()
   }
   useStageKeys((event) => {
@@ -163,9 +163,11 @@ function Verdict({
 }: Pick<StageProps<ReactionView>, 'view' | 'me' | 'rival' | 'watching' | 'result'> & {
   jumped: boolean
 }) {
-  if (view.early || jumped) {
-    const mine = !watching && (jumped || view.early === me.id)
-    const culprit = view.early === rival.id ? rival : me
+  // When both jump, the rules know who was first.
+  const early = view.early ?? (jumped ? me.id : null)
+  if (early) {
+    const mine = !watching && early === me.id
+    const culprit = early === rival.id ? rival : me
     return (
       <>
         <strong className={styles.oops}>Too early!</strong>

@@ -14,12 +14,6 @@ const COLUMN_LIST = Array.from({ length: COLUMNS }, (_, i) => i)
 /** Few enough spaces left that a full board becomes likely. */
 const NEARLY_FULL = 14
 
-/** The rules ignore input while the match waits for someone, so the stage must too. */
-const isPaused = () => {
-  const { frozenAt, status } = useStore.getState()
-  return frozenAt !== null || status === 'offline'
-}
-
 /** Milliseconds a disc takes to fall to a row. Falling further takes longer. */
 const fallMs = (row: number) => Math.round(190 * Math.sqrt(ROWS - row + 0.6))
 
@@ -53,14 +47,13 @@ export default function DropFour({
 
   const drop = (column: number) => {
     setCursor(column)
-    if (!myTurn || isPaused()) return
+    if (!myTurn) return
     const cell = landingCell(view.board, column)
     if (cell === null) {
       notes({ f: [180, 120], t: 0.12, type: 'square', gain: 0.12 })
       return
     }
-    setTapped({ move: view.move, cell })
-    send('drop', { column })
+    if (send('drop', { column })) setTapped({ move: view.move, cell })
   }
 
   useStageKeys((event) => {
@@ -192,7 +185,7 @@ export default function DropFour({
   )
 }
 
-/** Stars for blue and suns for orange, so colour is never the only difference. */
+/** Stars for blue and suns for orange, so color is never the only difference. */
 function Disc({ side }: { side: Side }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">

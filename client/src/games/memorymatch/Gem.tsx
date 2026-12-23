@@ -5,7 +5,7 @@ const line = { stroke: INK, strokeWidth: 6, strokeLinejoin: 'round' } as const
 
 interface Cut {
   name: string
-  /** Colour behind the gem on its button. */
+  /** Color behind the gem on its button. */
   tint: string
   art: ReactNode
 }

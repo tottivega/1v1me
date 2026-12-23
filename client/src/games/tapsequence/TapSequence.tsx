@@ -36,10 +36,9 @@ export default function TapSequence({
   const canPlay = phase === 'repeat' && !watching && !result && mine < length
 
   const press = (pad: number) => {
-    if (!canPlay) return
+    if (!canPlay || !send('press', { pad })) return
     addMine()
     setPressed((last) => ({ pad, count: (last?.count ?? 0) + 1 }))
-    send('press', { pad })
     play(pad, 0.2)
     noise({ f: 1400, t: 0.03, gain: 0.2 })
   }
@@ -176,7 +175,8 @@ export default function TapSequence({
     if (phase === 'passed') return 'One more note, a bit faster'
     if (phase === 'repeat' && !watching && mine >= length) return `Wait for ${rival.nickname}`
     if (missed !== null) return `It was the ${PADS[missed]!.name}`
-    if (phase === 'done') return 'Time is up'
+    const complete = view.progress[me.id] === length && theirs === length
+    if (phase === 'done' && !complete) return 'Time is up'
     return `Level ${level} of ${view.levels}`
   }
 

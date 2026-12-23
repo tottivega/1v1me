@@ -48,3 +48,7 @@
     --hud: 60px;
   }
 }
+/* Marks what belongs to the game. Stages lay themselves out in <main>. */
+.stage {
+  display: contents;
+}

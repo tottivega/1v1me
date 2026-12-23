@@ -33,7 +33,7 @@ const SPOTS = [
 
 /**
  * Every solved card leaves its paint on the wall. The view only holds counts,
- * so the exact colours are remembered here and made up after a reload.
+ * so the exact colors are remembered here and made up after a reload.
  */
 export const Splats = memo(function Splats({
   mine,
@@ -46,7 +46,7 @@ export const Splats = memo(function Splats({
   theirs: number
   word: ColorName | null
   origin: Origin | null
-  /** Set once somebody won: their colour takes the wall. */
+  /** Set once somebody won: their color takes the wall. */
   flood: string | null
 }) {
   const [start] = useState({ mine, theirs })

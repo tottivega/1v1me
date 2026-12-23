@@ -61,7 +61,7 @@ function PracticeRoute() {
   return (
     <Seat
       key={game ?? 'all'}
-      start={() => useStore.getState().practise(isGameId(game) ? game : undefined)}
+      start={() => useStore.getState().practice(isGameId(game) ? game : undefined)}
     />
   )
 }

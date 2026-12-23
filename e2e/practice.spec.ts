@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { CATALOG, GAME_IDS } from '../shared/catalog'
 
 for (const id of GAME_IDS) {
-  test(`${CATALOG[id].name} can be practised and fits the screen`, async ({ page }) => {
+  test(`${CATALOG[id].name} can be practiced and fits the screen`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
@@ -21,6 +21,8 @@ for (const id of GAME_IDS) {
     expect(overflow.y).toBeLessThanOrEqual(0)
     const { width, height } = page.viewportSize()!
     for (const button of await stage.getByRole('button').all()) {
+      // One that is no longer needed may be on its way off the screen.
+      if (!(await button.isEnabled())) continue
       const box = await button.boundingBox()
       if (!box) continue
       expect(box.x).toBeGreaterThanOrEqual(-1)

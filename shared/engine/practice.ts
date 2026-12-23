@@ -7,7 +7,7 @@ export const PRACTICE_ROOM_ID = 'practice'
 
 export interface PracticeOptions {
   player: JoinRequest
-  /** Leave out to practise a normal match. */
+  /** Leave out to practice a normal match. */
   game?: GameId
   onMessage: (message: ServerMessage) => void
 }

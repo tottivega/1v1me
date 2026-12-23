@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Emote } from '@shared/protocol'
 
-/** Interface glyphs, drawn on a 24 x 24 board in the current text colour. */
+/** Interface glyphs, drawn on a 24 x 24 board in the current text color. */
 const glyph = (paths: ReactNode) =>
   function Glyph({ size = 22 }: { size?: number }) {
     return (

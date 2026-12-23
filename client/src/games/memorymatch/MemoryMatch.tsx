@@ -31,9 +31,8 @@ export default function MemoryMatch({
   const canAct = recalling && !watching
 
   const place = (gem: number) => {
-    if (!canAct || full) return
+    if (!canAct || full || !send('place', { gem })) return
     setMine([...mine, gem])
-    send('place', { gem })
     notes(
       { f: PITCH[gem]!, t: 0.16, gain: 0.26 },
       { f: PITCH[gem]! * 2, t: 0.22, at: 0.03, type: 'sine', gain: 0.12 },
@@ -41,9 +40,8 @@ export default function MemoryMatch({
     noise({ f: 2600, t: 0.03, gain: 0.14 })
   }
   const undo = () => {
-    if (!canAct || full || mine.length === 0) return
+    if (!canAct || full || mine.length === 0 || !send('undo')) return
     setMine(mine.slice(0, -1))
-    send('undo')
     sfx.back()
   }
   useStageKeys((event) => {

@@ -51,7 +51,7 @@ interface Store {
 
   enter(roomId: string): void
   watch(roomId: string): void
-  practise(game?: GameId): void
+  practice(game?: GameId): void
   /** Gives up the seat for good. */
   leave(): void
   /** Closes the connection but keeps the seat, as when the page goes away. */
@@ -100,6 +100,11 @@ export const useStore = create<Store>((set, get) => {
     return ++visit
   }
 
+  /** Losing our own connection stops the clocks here, as it does on the server. */
+  const onStatus = (status: 'online' | 'offline') =>
+    set(
+      status === 'offline' ? { status, frozenAt: get().frozenAt ?? performance.now() } : { status },
+    )
   const isQuiet = () => get().room?.phase !== 'playing'
 
   return {
@@ -120,7 +125,7 @@ export const useStore = create<Store>((set, get) => {
           token: getSeat(roomId) ?? undefined,
         }),
         onMessage: get().receive,
-        onStatus: (status) => set({ status }),
+        onStatus,
         isQuiet,
       })
     },
@@ -130,12 +135,12 @@ export const useStore = create<Store>((set, get) => {
       connection = openSocket({
         hello: () => ({ type: 'watch', roomId, nickname: getNickname() }),
         onMessage: get().receive,
-        onStatus: (status) => set({ status }),
+        onStatus,
         isQuiet,
       })
     },
 
-    practise(game) {
+    practice(game) {
       const mine = begin('practice')
       // The rules are a separate download that only practice needs.
       const start = ({ Practice }: typeof import('@shared/engine/practice')) => {

@@ -97,7 +97,7 @@ const TREES = [
   [1540, 220, 1.4, '#48b85f'],
 ] as const
 
-/** Round paving, centred on the spot where the coin comes down. */
+/** Round paving, centered on the spot where the coin comes down. */
 export function Plaza() {
   return (
     <svg viewBox="-800 -260 1600 520" className={styles.plaza} aria-hidden="true">

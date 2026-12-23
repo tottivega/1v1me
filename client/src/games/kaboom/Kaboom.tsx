@@ -12,13 +12,15 @@ import { Shop } from './Shop'
 import { Cutters, WIRES, WireArt } from './wires'
 import styles from './Kaboom.module.css'
 
-/** The live wire fizzes this long before it goes off. Everyone needs time to realise. */
+/** The live wire fizzes this long before it goes off. Everyone needs time to realize. */
 const DREAD_MS = 650
 
 const snip = () => {
   noise({ f: [5200, 2400], t: 0.04, gain: 0.5 }, { f: [2600, 900], t: 0.05, at: 0.05, gain: 0.4 })
   notes({ f: [760, 280], t: 0.09, at: 0.03, type: 'square', gain: 0.12 })
 }
+
+const LOST_MS = 1500
 
 /** A bomb in a china shop. Eight wires, one of them live. */
 export default function Kaboom({
@@ -42,10 +44,17 @@ export default function Kaboom({
 
   const cut = (wire: number) => {
     if (!canCut || cuts.some((c) => c.wire === wire)) return
+    if (!send('cut', { wire })) return
     setPending(wire)
-    send('cut', { wire })
     snip()
   }
+
+  useEffect(() => {
+    if (pending === null) return
+    // Lost on the way, as when the connection drops: let them cut again.
+    const timer = setTimeout(() => setPending(null), LOST_MS)
+    return () => clearTimeout(timer)
+  }, [pending])
 
   // A cut lands: mine has already been heard, the rival's has not.
   const count = cuts.length

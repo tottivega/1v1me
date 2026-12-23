@@ -26,7 +26,7 @@ const wait = (ms: number) => vi.advanceTimersByTime(ms)
 // ── Every game, played by bots ────────────────────────────────────────────────
 
 describe.each(GAME_IDS)('%s between two bots', (id) => {
-  it('always ends, in reasonable time, without favouring a seat', () => {
+  it('always ends, in reasonable time, without favoring a seat', () => {
     const wins = { a: 0, b: 0, draw: 0 }
     const rounds = 120
     let longest = 0

@@ -9,7 +9,7 @@ const thin = { ...ink, strokeWidth: 4, strokeLinecap: 'round', fill: 'none' } as
 /**
  * The six choices, always in the same place. A written name on a bucket would
  * turn the game into matching letters, so the label shows something that has
- * that colour instead: a player who cannot tell green from red still finds the
+ * that color instead: a player who cannot tell green from red still finds the
  * clover, and everyone still has to go from the word to its meaning.
  */
 export function Buckets({

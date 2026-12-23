@@ -126,6 +126,9 @@
 .headline strong[data-shout='true'] {
   font-size: clamp(38px, min(13cqw, 15cqh), 92px);
 }
+.headline strong[data-long='true'] {
+  font-size: clamp(22px, min(6.4cqw, 11cqh), 60px);
+}
 .headline span {
   padding: 3px 14px 4px;
   border: var(--line-thin);

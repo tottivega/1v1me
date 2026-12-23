@@ -68,7 +68,7 @@ function Front({ x, y, w, h, wall, top, sign, children }: FrontProps) {
   )
 }
 
-/** Main street at noon. Its colours come from the stage, which flips them all at once. */
+/** Main street at noon. Its colors come from the stage, which flips them all at once. */
 export function Town({ noon }: { noon: boolean }) {
   return (
     <div className={styles.town} aria-hidden="true">

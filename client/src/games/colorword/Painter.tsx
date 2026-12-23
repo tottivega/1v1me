@@ -23,7 +23,7 @@ export function Painter({
   /** Paint in the face, after a wrong pick. */
   splat: string | null
   result: StageProps<ColorWordView>['result']
-  /** The winner's colour, all over the loser. */
+  /** The winner's color, all over the loser. */
   drenchedIn: Side | null
 }) {
   const mood: Mood = result

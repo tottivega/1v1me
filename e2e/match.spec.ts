@@ -79,6 +79,27 @@ test('a reload mid-match returns to the same seat', async ({ browser, contextOpt
   await expect(ann.getByText('Bob dropped out')).toBeHidden()
 })
 
+test('keys pressed while the match is paused count for nothing', async ({
+  browser,
+  contextOptions,
+}) => {
+  const { path, ann, bob } = await lobby(browser, contextOptions)
+  await only(ann, 'Click Speed')
+  await ready(ann)
+  await ready(bob)
+  await expect(ann.getByRole('button', { name: 'Mash' })).toBeVisible({ timeout: 10_000 })
+  for (let i = 0; i < 3; i++) await ann.keyboard.press('Space')
+  await expect(bob.locator('main')).toContainText('3')
+  await bob.goto('/')
+  await expect(ann.getByText('Bob dropped out')).toBeVisible()
+  for (let i = 0; i < 10; i++) await ann.keyboard.press('Space')
+  await bob.goto(path)
+  await expect(ann.getByText('Bob dropped out')).toBeHidden()
+  await ann.keyboard.press('Space')
+  await expect(ann.locator('main')).toContainText('4')
+  await expect(bob.locator('main')).toContainText('4')
+})
+
 test('leaving gives the match to whoever stayed', async ({ browser, contextOptions }) => {
   const { ann, bob } = await lobby(browser, contextOptions)
   await only(ann, 'Click Speed')
@@ -112,6 +133,7 @@ test('someone new names themselves before joining', async ({ page }) => {
 test('open rooms are listed and joinable', async ({ browser, contextOptions, page }) => {
   const host = await person(browser, `Host${process.pid % 9999}`, contextOptions)
   await host.goto(newRoom())
+  await host.getByRole('button', { name: 'Anyone can join' }).click()
   await page.addInitScript(() => localStorage.setItem('nickname', 'Guest'))
   await page.goto('/rooms')
   const name = await host.evaluate(() => localStorage.getItem('nickname')!)

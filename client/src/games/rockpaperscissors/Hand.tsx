@@ -19,7 +19,7 @@ const PALM: Limb = ['M98 96l10 10', 92]
 const THUMB_UP: Limb = ['M88 76Q88 40 114 20', 27]
 
 /**
- * Limbs painted as one piece: all the ink first, then all the colour, so the
+ * Limbs painted as one piece: all the ink first, then all the color, so the
  * outline runs around the whole and never through a joint.
  */
 function Flesh({ side, limbs }: { side: Side; limbs: readonly Limb[] }) {
@@ -132,7 +132,7 @@ const ART: Record<Pose, (side: Side, arm: Limb) => ReactNode> = {
   ),
 }
 
-/** A cartoon hand reaching right, in its fighter's colour. Drawn on a 240 x 200 board. */
+/** A cartoon hand reaching right, in its fighter's color. Drawn on a 240 x 200 board. */
 export function HandArt({ pose, side, bare = false }: { pose: Pose; side: Side; bare?: boolean }) {
   return ART[pose](side, bare ? BARE_ARM : FOREARM)
 }

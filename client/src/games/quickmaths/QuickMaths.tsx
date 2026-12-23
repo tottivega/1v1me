@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { MATHS_PENALTY_MS, type QuickMathsView } from '@shared/games/quickmaths'
 import { noise, notes, sfx } from '../../lib/sound'
 import { useStageKeys } from '../../lib/useStageKeys'
+import { useVerdicts } from '../../lib/useVerdicts'
 import type { StageProps } from '../types'
 import { ChalkFilter, Classroom } from './Classroom'
 import { Desk } from './Desk'
@@ -33,8 +34,8 @@ export default function QuickMaths({
   const [pending, setPending] = useState(false)
   const [last, setLast] = useState<string | null>(null)
   const [hit, setHit] = useState({ key: '', count: 0 })
-  const mine = useVerdicts(board.solved, board.misses)
-  const other = useVerdicts(theirs.solved, theirs.misses)
+  const mine = useVerdicts(board.solved, board.misses, MATHS_PENALTY_MS)
+  const other = useVerdicts(theirs.solved, theirs.misses, MATHS_PENALTY_MS)
 
   // The board has moved on, so the entry belongs to a sum that is gone.
   const [seen, setSeen] = useState(board)
@@ -64,8 +65,8 @@ export default function QuickMaths({
 
   const blocked = watching || !!result || pending || mine.frozen || board.sum === null
   const submit = (value: string) => {
-    setPending(true)
-    send('answer', { sum: board.solved, value: Number(value) })
+    if (send('answer', { sum: board.solved, value: Number(value) })) setPending(true)
+    else setEntry('')
   }
   const press = (key: string) => {
     setHit(({ count }) => ({ key, count: count + 1 }))
@@ -85,7 +86,9 @@ export default function QuickMaths({
     if (next.length >= answerLength(board.sum!)) submit(next)
   }
 
-  useStageKeys(({ key }) => {
+  useStageKeys(({ key, target }) => {
+    // Enter on a focused digit presses that digit.
+    if (key === 'Enter' && target instanceof HTMLButtonElement) return false
     if (watching || (!/^\d$/.test(key) && key !== 'Backspace' && key !== 'Enter')) return false
     press(key)
     return true
@@ -192,33 +195,6 @@ export default function QuickMaths({
   )
 }
 
-/** Turns the counters into "that was right" and "that was wrong, sit out". */
-function useVerdicts(solved: number, misses: number) {
-  const [state, setState] = useState({
-    solved,
-    misses,
-    last: null as 'right' | 'wrong' | null,
-    count: 0,
-    frozen: false,
-  })
-  if (state.solved !== solved || state.misses !== misses) {
-    const wrong = misses > state.misses
-    setState({
-      solved,
-      misses,
-      last: wrong ? 'wrong' : 'right',
-      count: state.count + 1,
-      frozen: wrong,
-    })
-  }
-  useEffect(() => {
-    if (!state.frozen) return
-    const thaw = setTimeout(() => setState((now) => ({ ...now, frozen: false })), MATHS_PENALTY_MS)
-    return () => clearTimeout(thaw)
-  }, [state.frozen, state.misses])
-  return state
-}
-
 /** How many digits the sum on the board asks for. */
 function answerLength(sum: string): number {
   const [a, op, b] = sum.split(' ')
@@ -284,6 +260,14 @@ function Report({
   best: number
   scores: [number, number]
 }) {
+  const verdict =
+    name === null
+      ? 'Dead even'
+      : scores[0] === scores[1]
+        ? `Level, but ${mine ? 'you were' : `${name} was`} faster`
+        : mine
+          ? 'Top of the class'
+          : `${name} is top of the class`
   return (
     <div className={styles.report}>
       <span className={styles.final}>
@@ -305,8 +289,8 @@ function Report({
           <path d="M50 48h100M50 82h100" pathLength="1" />
         )}
       </svg>
-      <p className={styles.verdict}>
-        {name === null ? 'Dead even' : mine ? 'Top of the class' : `${name} is top of the class`}
+      <p className={styles.verdict} data-long={verdict.length > 20}>
+        {verdict}
       </p>
     </div>
   )

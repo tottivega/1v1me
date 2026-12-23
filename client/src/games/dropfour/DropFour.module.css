@@ -327,7 +327,8 @@
     --seat: 38cqh;
   }
   .sign {
-    bottom: calc(var(--seat) + 16px);
+    top: 62px;
+    bottom: auto;
     gap: 5px;
     padding: 6px 14px 9px;
   }

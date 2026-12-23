@@ -1,7 +1,7 @@
 import { getVolume, setVolume as storeVolume } from './storage'
 
 /**
- * Every sound is synthesised, so there is nothing to download and nothing to
+ * Every sound is synthesized, so there is nothing to download and nothing to
  * wait for. The context only starts after a tap, as browsers require.
  */
 let context: AudioContext | null = null

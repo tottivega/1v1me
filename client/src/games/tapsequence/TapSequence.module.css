@@ -6,7 +6,7 @@
   background: #2b1a78;
   container-type: size;
 }
-/* Each pad owns a colour; the whole room takes it on while that pad is lit. */
+/* Each pad owns a color; the whole room takes it on while that pad is lit. */
 .arena[data-lit='0'],
 .pad[data-pad='0'] {
   --glow: #ffd22e;
@@ -471,7 +471,7 @@
 }
 @container (max-height: 640px) and (max-aspect-ratio: 1) {
   .layout {
-    --pad: min(26cqw, 17cqh);
+    --pad: min(26cqw, 16.6cqh);
     --act: min(40cqw, 25cqh);
   }
   .sign {

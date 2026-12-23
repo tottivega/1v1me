@@ -9,6 +9,7 @@ import {
 } from '@shared/games/colorword'
 import { noise, notes } from '../../lib/sound'
 import { useStageKeys } from '../../lib/useStageKeys'
+import { useVerdicts } from '../../lib/useVerdicts'
 import type { StageProps } from '../types'
 import { Buckets } from './Buckets'
 import { Painter } from './Painter'
@@ -33,8 +34,8 @@ export default function ColorWord({
 }: StageProps<ColorWordView>) {
   const board = view.boards[me.id]!
   const theirs = view.boards[rival.id]!
-  const mine = useVerdicts(board.solved, board.misses)
-  const other = useVerdicts(theirs.solved, theirs.misses)
+  const mine = useVerdicts(board.solved, board.misses, COLOR_PENALTY_MS)
+  const other = useVerdicts(theirs.solved, theirs.misses, COLOR_PENALTY_MS)
   const [pending, setPending] = useState(false)
   /** The last bucket used, and how often, so each use restarts its animation. */
   const [used, setUsed] = useState<{ color: ColorName | null; count: number }>({
@@ -67,6 +68,8 @@ export default function ColorWord({
       return
     }
     if (performance.now() - shownAt.current < TOO_SOON_MS) return
+    // The card number travels along, so a late tap can never hit the next card.
+    if (!send('pick', { card: board.solved, color })) return
     setPending(true)
     setUsed(({ count }) => ({ color, count: count + 1 }))
     // Where the paint takes off, as a share of the room.
@@ -78,8 +81,6 @@ export default function ColorWord({
         y: ((bucket.top + bucket.height * 0.3 - box.top) / box.height) * 100,
       })
     }
-    // The card number travels along, so a late tap can never hit the next card.
-    send('pick', { card: board.solved, color })
     noise({ f: [700, 1900], t: 0.09, gain: 0.3, q: 1.5 })
     notes({ f: [260, 420], t: 0.07, type: 'sine', gain: 0.3 })
   }
@@ -131,6 +132,7 @@ export default function ColorWord({
               winner={winner ?? null}
               mine={!watching && winner?.id === me.id}
               pair={[me, rival]}
+              level={board.solved === theirs.solved}
             />
           ) : (
             <div
@@ -202,33 +204,6 @@ export default function ColorWord({
       </div>
     </div>
   )
-}
-
-/** Turns the counters into "that was right" and "that was wrong, sit out". */
-function useVerdicts(solved: number, misses: number) {
-  const [state, setState] = useState({
-    solved,
-    misses,
-    last: null as 'right' | 'wrong' | null,
-    count: 0,
-    frozen: false,
-  })
-  if (state.solved !== solved || state.misses !== misses) {
-    const wrong = misses > state.misses
-    setState({
-      solved,
-      misses,
-      last: wrong ? 'wrong' : 'right',
-      count: state.count + 1,
-      frozen: wrong,
-    })
-  }
-  useEffect(() => {
-    if (!state.frozen) return
-    const thaw = setTimeout(() => setState((now) => ({ ...now, frozen: false })), COLOR_PENALTY_MS)
-    return () => clearTimeout(thaw)
-  }, [state.frozen, state.misses])
-  return state
 }
 
 function splash(gain: number) {

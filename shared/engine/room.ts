@@ -190,8 +190,9 @@ export class Room {
       }
       this.welcome(returning)
       this.settleWaiting()
-      this.changed()
+      // The game first: the room message is what sets their clocks running again.
       this.sendGame(returning.id)
+      this.changed()
       return { ok: true, playerId: returning.id }
     }
 

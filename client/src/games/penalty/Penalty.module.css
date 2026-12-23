@@ -568,11 +568,19 @@
 }
 
 /* With room beside the goal, the shooter waits there and takes a longer run. */
-@container (min-width: 800px) {
+@container (min-width: 561px) and (min-aspect-ratio: 1) {
   .shooter {
     --s: 40cqh;
     --drop: -1%;
     --wait: calc(var(--gw) * -0.5 + var(--ball) * 0.3);
+  }
+}
+/* Beside the board it would run into the corner buttons. */
+@container (max-width: 960px) {
+  .scoreboard em {
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% -50%;
   }
 }
 /* Phones held upright: the corner buttons push the board down. */
