@@ -45,8 +45,8 @@ free of anything that matters. On phones, put controls within reach of a thumb.
 
 **Look.** Each game is its own place: one full-bleed illustrated scene with its own palette, not a
 card on a page. What holds them together: ink outlines (`var(--ink)`, 4px), hard shadows with no
-blur, flat colour, `var(--display)` for the words that matter, and the two fighters. `me.side` and
-`rival.side` give the colours. Draw with SVG and CSS. No emoji, no image files, no animation
+blur, flat color, `var(--display)` for the words that matter, and the two fighters. `me.side` and
+`rival.side` give the colors. Draw with SVG and CSS. No emoji, no image files, no animation
 libraries, no gradients as decoration, no all-caps.
 
 **The fighters react.** `<Fighter mood look flip />` is how a stage shows tension: worried when
@@ -60,7 +60,7 @@ is the best moment, so stage it: `result` arrives while the last view stays up f
 **Honest about input.** `send` returns false when the input went nowhere, as when the match is paused.
 Show a tap as done only after a true, or the screen and the rules drift apart.
 
-**Accessible.** Controls are real buttons with names, and playable from a keyboard (`useStageKeys`). Colour is never
+**Accessible.** Controls are real buttons with names, and playable from a keyboard (`useStageKeys`). Color is never
 the only signal. Decorative motion stops under `prefers-reduced-motion`, while motion that carries
 information stays. Controls are at least 44px.
 
