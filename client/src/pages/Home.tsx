@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { FIGHTERS, GAME_IDS, gameInfo, type FighterId } from '@shared/catalog'
 import { Fighter } from '../art/Fighter'
 import { GameIcon } from '../art/GameIcon'
-import { DiceIcon } from '../art/icons'
+import { SmileIcon } from '../art/icons'
 import { newRoomCode, parseRoomCode } from '../lib/roomCode'
 import {
   getFighter,
@@ -73,7 +73,7 @@ export function Home() {
             >
               <Fighter id={fighter} side="blue" />
               <i>
-                <DiceIcon size={16} />
+                <SmileIcon size={18} />
               </i>
             </button>
             <label>

@@ -1,0 +1,120 @@
+.stadium {
+  --night: #17616b;
+  --bank: #1f7f86;
+  --step: #17616b;
+  --grass: #4fbf7a;
+  --clay: #e8684a;
+  --lane: #f7b495;
+  --lamp: #fff8d6;
+  --rig: #0f3f4d;
+  --beam: 1;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+}
+.stadium[data-dark='true'] {
+  --night: #06171f;
+  --bank: #0a222b;
+  --step: #06171f;
+  --grass: #0c2b2f;
+  --clay: #14222c;
+  --lane: #1d303a;
+  --lamp: #16323c;
+  --rig: #0a222b;
+  --beam: 0;
+}
+.stand {
+  position: absolute;
+  bottom: 30cqh;
+  left: 0;
+  width: 100%;
+  height: max(44cqh, 21.25cqw);
+}
+.bank {
+  fill: var(--bank);
+  stroke: var(--ink);
+  stroke-width: 5px;
+}
+.step {
+  fill: none;
+  stroke: var(--step);
+  stroke-width: 8px;
+}
+.fan {
+  fill: #0e2c36;
+  stroke: var(--ink);
+  stroke-width: 4px;
+}
+.eyes {
+  fill: #fff;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4s infinite;
+}
+.stadium[data-dark='true'] .eyes {
+  opacity: 1;
+}
+.stadium[data-dark='true'] .fan {
+  stroke: none;
+}
+.lights {
+  position: absolute;
+  bottom: 30cqh;
+  height: max(56cqh, 200px);
+  overflow: visible;
+}
+.west {
+  left: max(1cqw, 50cqw - 88cqh);
+}
+.east {
+  right: max(1cqw, 50cqw - 88cqh);
+}
+.beam {
+  fill: #fff8d6;
+  opacity: calc(var(--beam) * 0.13);
+}
+.pole,
+.rig {
+  fill: var(--rig);
+  stroke: var(--ink);
+  stroke-width: 6px;
+}
+.lamp {
+  fill: var(--lamp);
+  stroke: var(--ink);
+  stroke-width: 5px;
+}
+.track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 30cqh;
+  border-top: var(--line);
+  background: var(--clay);
+}
+.track svg {
+  width: 100%;
+  height: 100%;
+}
+.grass {
+  fill: var(--grass);
+}
+.lane {
+  fill: var(--lane);
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyes {
+    animation: none;
+  }
+}

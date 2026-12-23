@@ -4,6 +4,9 @@
  * Every delay in a match goes through one of these. Pausing for a dropped
  * player freezes all of them, and disposing a finished round guarantees that
  * nothing it scheduled can fire into the next one.
+ *
+ * It reads `performance.now()` because the wall clock jumps when a machine syncs
+ * its time, and games here are decided by milliseconds.
  */
 export interface Timer {
   cancel(): void
@@ -22,15 +25,15 @@ export class Scheduler {
   private paused = false
   private disposed = false
   private elapsed = 0
-  private runningSince = Date.now()
+  private runningSince = performance.now()
 
   /** Milliseconds of unpaused time since creation. Only ever moves forward. */
   now(): number {
-    return this.elapsed + (this.paused ? 0 : Math.max(0, Date.now() - this.runningSince))
+    return this.elapsed + (this.paused ? 0 : Math.max(0, performance.now() - this.runningSince))
   }
 
   after(ms: number, fn: () => void): Timer {
-    const entry: Entry = { fn, left: ms, startedAt: Date.now(), handle: null }
+    const entry: Entry = { fn, left: ms, startedAt: performance.now(), handle: null }
     if (!this.disposed) {
       this.entries.add(entry)
       if (!this.paused) this.arm(entry)
@@ -39,7 +42,7 @@ export class Scheduler {
       cancel: () => this.drop(entry),
       remaining: () => {
         if (!this.entries.has(entry)) return 0
-        const spent = entry.handle === null ? 0 : Date.now() - entry.startedAt
+        const spent = entry.handle === null ? 0 : performance.now() - entry.startedAt
         return Math.max(0, entry.left - spent)
       },
     }
@@ -53,14 +56,14 @@ export class Scheduler {
       if (entry.handle === null) continue
       clearTimeout(entry.handle)
       entry.handle = null
-      entry.left = Math.max(0, entry.left - (Date.now() - entry.startedAt))
+      entry.left = Math.max(0, entry.left - (performance.now() - entry.startedAt))
     }
   }
 
   resume(): void {
     if (!this.paused || this.disposed) return
     this.paused = false
-    this.runningSince = Date.now()
+    this.runningSince = performance.now()
     for (const entry of this.entries) this.arm(entry)
   }
 
@@ -70,7 +73,7 @@ export class Scheduler {
   }
 
   private arm(entry: Entry): void {
-    entry.startedAt = Date.now()
+    entry.startedAt = performance.now()
     entry.handle = setTimeout(() => {
       this.entries.delete(entry)
       entry.fn()

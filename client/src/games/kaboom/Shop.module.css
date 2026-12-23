@@ -1,0 +1,73 @@
+.shop {
+  position: absolute;
+  inset: 0;
+  --paper: #bfeadb;
+  --stripe: #a9dfcd;
+}
+.shop[data-blown='true'] {
+  --paper: #ffb648;
+  --stripe: #ff9a2e;
+}
+.wall {
+  position: absolute;
+  bottom: calc(var(--table) - 40px);
+  left: 0;
+  width: 100%;
+  height: max(calc(100cqh - var(--table) + 40px), 35cqw);
+  overflow: visible;
+}
+.paper {
+  fill: var(--paper);
+}
+.stripe {
+  fill: var(--stripe);
+}
+.shadow {
+  fill: var(--ink);
+  opacity: 0.16;
+}
+.shelf {
+  fill: #a9623a;
+  stroke: var(--ink);
+  stroke-width: 6px;
+}
+.china {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rattle .china > g {
+  animation: rattle 0.12s 4 alternate;
+}
+.table {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: var(--table);
+  border-top: var(--line);
+  /* Gingham: two sets of stripes that darken where they cross. */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #ff6f8580 0 var(--check),
+      transparent 0 calc(var(--check) * 2)
+    ),
+    repeating-linear-gradient(#ff6f8580 0 var(--check), transparent 0 calc(var(--check) * 2)),
+    #fff4e2;
+  --check: clamp(22px, 5cqmin, 44px);
+}
+@keyframes rattle {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rattle .china > g {
+    animation: none;
+  }
+}

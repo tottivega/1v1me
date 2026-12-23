@@ -182,6 +182,12 @@
   transform-origin: top right;
 }
 
+@media (max-height: 480px) {
+  .portrait {
+    width: 48px;
+    height: 48px;
+  }
+}
 @media (max-width: 560px) {
   .corner {
     gap: 6px;

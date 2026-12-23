@@ -1,0 +1,111 @@
+.watch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 500 / 560;
+}
+.svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dial {
+  fill: #fffbea;
+}
+.watch[data-dark='true'] .dial {
+  fill: #123b45;
+}
+.marks {
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+.marks text {
+  stroke: none;
+  fill: var(--ink);
+  font-family: var(--display);
+  font-size: 40px;
+  text-anchor: middle;
+}
+.watch[data-dark='true'] .marks {
+  opacity: 0.35;
+}
+.watch[data-dark='true'] .hand {
+  opacity: 0;
+}
+.crown[data-pressed='true'] {
+  transform: translateY(16px);
+}
+.wedge {
+  opacity: 0;
+  stroke: var(--ink);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  animation: show 0.2s 0.85s both;
+}
+.needle {
+  transform: rotate(var(--turn));
+  animation: sweep 0.85s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+.read {
+  position: absolute;
+  top: 55.4%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--display);
+  line-height: 1;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.label {
+  font-size: calc(var(--d) * 0.045);
+}
+.goal {
+  font-weight: 400;
+  font-size: calc(var(--d) * 0.15);
+  color: var(--lose);
+  -webkit-text-stroke: calc(var(--d) * 0.018) var(--ink);
+  paint-order: stroke fill;
+}
+.now {
+  min-width: 3.2em;
+  margin-top: 0.12em;
+  padding: 0.08em 0.3em 0.12em;
+  border: var(--line);
+  border-radius: 0.25em;
+  background: var(--ink);
+  font-size: calc(var(--d) * 0.085);
+  color: #9dffc4;
+  font-variant-numeric: tabular-nums;
+}
+.watch[data-dark='true'] .label {
+  color: #fff;
+}
+.watch[data-dark='true'] .now {
+  color: #ffd22e;
+}
+/* The needles turn around it, so it shrinks to fit the hub. */
+.watch[data-phase='reveal'] .label {
+  font-size: calc(var(--d) * 0.036);
+}
+.watch[data-phase='reveal'] .goal {
+  font-size: calc(var(--d) * 0.092);
+  -webkit-text-stroke: 0;
+}
+
+@keyframes show {
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes sweep {
+  from {
+    transform: rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    animation: none;
+  }
+}

@@ -49,10 +49,11 @@ function Corner({
   player: PlayerView
   mirrored?: boolean
 }) {
-  const result = useStore((s) => s.game?.result)
   const { scores, winsNeeded } = room.match!
   const score = scores[player.id] ?? 0
-  const mood: Mood = result ? moodAfter(result.winnerId, player.id) : 'focus'
+  // Waits for the round to close, so it never gives away an ending still playing.
+  const last = room.phase === 'round_end' ? room.match!.history.at(-1) : undefined
+  const mood: Mood = last ? moodAfter(last.winnerId, player.id) : 'focus'
   const side = sideOf(room, player.id)
   return (
     <div className={`${styles.corner} ${styles[side]} ${mirrored ? styles.mirrored : ''}`}>

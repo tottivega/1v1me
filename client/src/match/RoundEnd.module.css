@@ -74,6 +74,29 @@
 .next button {
   color: var(--ink);
 }
+@media (max-height: 480px) {
+  .veil {
+    gap: 14px;
+  }
+  .inner {
+    padding-top: 10px;
+  }
+  .fighter {
+    width: 118px;
+  }
+  .text {
+    padding-bottom: 8px;
+  }
+  .text h1 {
+    font-size: 26px;
+  }
+  .score {
+    font-size: 52px;
+  }
+  .next {
+    flex-direction: row;
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;

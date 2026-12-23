@@ -1,0 +1,452 @@
+.stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #bfeadb;
+}
+.room {
+  /* Bomb, fighters, and how far the table reaches up. */
+  --b: min(74cqh, 48cqw);
+  --f: min(46cqh, 27cqw);
+  --table: 27cqh;
+  --blast: min(112cqh, 70cqw);
+  --blast-y: 46%;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.stage[data-blown='true'] .room {
+  animation: quake 0.6s linear;
+}
+
+.stand {
+  position: absolute;
+  bottom: calc(var(--table) - 6px);
+  z-index: 1;
+  width: var(--f);
+  aspect-ratio: 1;
+}
+.left {
+  left: max(1cqw, 50cqw - 92cqh);
+}
+.right {
+  right: max(1cqw, 50cqw - 92cqh);
+}
+/* Whoever is not cutting ducks behind the table. */
+.fighter {
+  position: relative;
+  height: 100%;
+  transform: translateY(44%);
+  transition: transform 0.4s var(--pop);
+}
+.stand[data-active='true'] .fighter {
+  transform: scale(1.06);
+  transform-origin: bottom;
+}
+.stand[data-blown='true'] .fighter {
+  transform: none;
+}
+.charred {
+  height: 100%;
+}
+.charred[data-charred='true'] {
+  filter: brightness(0.72) saturate(0.6);
+}
+.tool {
+  position: absolute;
+  right: -7%;
+  bottom: -10%;
+  width: 34%;
+  overflow: visible;
+  transform: rotate(38deg);
+}
+.right .tool {
+  right: auto;
+  left: -7%;
+  transform: rotate(-38deg);
+}
+.jawL,
+.jawR,
+.shutL,
+.shutR {
+  transform-origin: 50px 68px;
+}
+.jawL {
+  animation: jaw-l 0.7s ease-in-out infinite alternate;
+}
+.jawR {
+  animation: jaw-r 0.7s ease-in-out infinite alternate;
+}
+
+.bomb {
+  position: absolute;
+  bottom: 3cqh;
+  left: 50%;
+  z-index: 3;
+  width: var(--b);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.bomb[data-dread='true'] {
+  animation: dread 0.09s linear infinite alternate;
+}
+.stage[data-blown='true'] .bomb {
+  display: none;
+}
+.shell {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.spark {
+  animation: spark 0.16s steps(2) infinite;
+}
+.odds {
+  position: absolute;
+  top: 13.5%;
+  left: 50%;
+  min-width: 27%;
+  padding: 0.05em 0.4em 0.12em;
+  border: var(--line);
+  border-radius: 10px;
+  background: #1b1340;
+  color: #ff6b7f;
+  font-family: var(--display);
+  font-size: calc(var(--b) * 0.066);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.hatch {
+  position: absolute;
+  top: 28%;
+  left: 9%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 82%;
+  height: 54%;
+  overflow: hidden;
+  border: 6px solid var(--ink);
+  border-radius: 18px;
+  background: #8fa0cf;
+  box-shadow:
+    0 0 0 7px #ffd22e,
+    0 0 0 11px var(--ink);
+}
+.wire {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.wire + .wire {
+  border-left: 3px solid #6f80b3;
+}
+.wire:nth-child(5) {
+  border-left: 0;
+}
+.wire:nth-child(n + 5) {
+  border-top: 5px solid var(--ink);
+}
+.strand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tag {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--ink);
+  border-radius: 7px;
+  background: #fff;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1;
+}
+.hatch[data-mine='true'] .wire:not(:disabled) {
+  background: #b9c8f2;
+}
+@media (hover: hover) {
+  .wire:not(:disabled):hover {
+    background: #fff3b0;
+  }
+  .wire:not(:disabled):hover .strand {
+    animation: twang 0.25s linear infinite;
+  }
+}
+.wire:focus-visible {
+  outline-offset: -7px;
+  background: #fff3b0;
+}
+.wire[data-cut='true'] {
+  background: #5c6a9b;
+}
+.wire[data-live='true'] {
+  background: #ffd22e;
+  animation: live 0.12s steps(2) infinite;
+}
+.upper {
+  transform: translateY(-12px) rotate(7deg);
+  transform-origin: 30px -60px;
+  animation: spring-up 0.4s var(--pop);
+}
+.lower {
+  transform: translateY(12px) rotate(8deg);
+  transform-origin: 30px 300px;
+  animation: spring-down 0.4s var(--pop);
+}
+.snip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(120%, 74px);
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -22%);
+  animation: snip 0.55s ease-out;
+}
+.shutL {
+  animation: shut-l 0.16s ease-in both;
+}
+.shutR {
+  animation: shut-r 0.16s ease-in both;
+}
+
+.banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(94cqw, 520px);
+  padding: 4px 26px 8px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--turn);
+  box-shadow: var(--lift);
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: arrive 0.3s var(--pop);
+}
+.banner strong {
+  overflow: hidden;
+  max-width: 100%;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(24px, 5.4cqmin, 40px);
+  line-height: 1.15;
+  text-overflow: ellipsis;
+}
+.banner span {
+  font-weight: 700;
+  font-size: clamp(14px, 2.4cqmin, 17px);
+}
+/* Points at whoever has the cutters. */
+.banner[data-tone='turn']::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border: solid var(--ink);
+  border-width: 0 0 4px 4px;
+  background: var(--turn);
+  transform: translateY(-50%) rotate(45deg);
+}
+.banner[data-side='left']::before {
+  left: -15px;
+}
+.banner[data-side='right']::before {
+  right: -15px;
+  transform: translateY(-50%) rotate(225deg);
+}
+.banner[data-tone='safe'] {
+  background: var(--win);
+}
+.banner[data-tone='boom'] {
+  background: var(--ink);
+}
+
+/* With room to spare the wires hang in one long row. */
+@container (min-width: 1000px) and (min-height: 620px) {
+  .hatch {
+    top: 29.5%;
+    left: 10.5%;
+    grid-template-columns: repeat(8, 1fr);
+    width: 79%;
+    height: 50%;
+  }
+  .wire:nth-child(5) {
+    border-left: 3px solid #6f80b3;
+  }
+  .wire:nth-child(n + 5) {
+    border-top: 0;
+  }
+  .tag {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* Portrait: the fighters look over the far edge of the table at a bomb as wide as the screen. */
+@container (max-aspect-ratio: 1) {
+  .room {
+    --b: min(97cqw, 58cqh);
+    --f: min(43cqw, 24cqh);
+    --table: calc(var(--b) + 3cqh);
+    --blast: 150cqw;
+    --blast-y: 50%;
+  }
+  .stand[data-blown='true'] {
+    bottom: -6px;
+    z-index: 5;
+    width: min(48cqw, 32cqh);
+  }
+  .banner {
+    top: 68px;
+  }
+}
+/* Short phones: the sign moves up between the corner buttons. */
+@container (max-aspect-ratio: 1) and (max-height: 620px) {
+  .banner {
+    top: 8px;
+    right: 116px;
+    left: 66px;
+    padding: 2px 8px 5px;
+    transform: none;
+  }
+  .banner::before {
+    display: none;
+  }
+}
+@container (min-aspect-ratio: 1) and (max-height: 420px) {
+  .room {
+    --b: 86cqh;
+    --f: min(58cqh, 27cqw);
+  }
+  .left {
+    left: 6cqw;
+  }
+  .right {
+    right: 6cqw;
+  }
+  .banner {
+    top: 8px;
+    left: 84px;
+    padding: 2px 16px 5px;
+    transform: none;
+  }
+}
+
+@keyframes jaw-l {
+  to {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes jaw-r {
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes shut-l {
+  from {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes shut-r {
+  from {
+    transform: rotate(24deg);
+  }
+}
+@keyframes snip {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 20%);
+  }
+}
+@keyframes spring-up {
+  from {
+    transform: none;
+  }
+}
+@keyframes spring-down {
+  from {
+    transform: none;
+  }
+}
+@keyframes twang {
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+@keyframes live {
+  50% {
+    background: #fff;
+  }
+}
+@keyframes spark {
+  to {
+    transform: rotate(38deg) scale(0.78);
+  }
+}
+@keyframes dread {
+  from {
+    transform: translate(calc(-50% - 4px), 2px) scale(1.02);
+  }
+  to {
+    transform: translate(calc(-50% + 4px), -2px) scale(1.05);
+  }
+}
+@keyframes arrive {
+  from {
+    scale: 0.6;
+  }
+}
+@keyframes quake {
+  0% {
+    transform: translate(18px, -14px);
+  }
+  20% {
+    transform: translate(-16px, 12px);
+  }
+  40% {
+    transform: translate(12px, 9px);
+  }
+  60% {
+    transform: translate(-8px, -7px);
+  }
+  80% {
+    transform: translate(5px, 3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage[data-blown='true'] .room,
+  .bomb[data-dread='true'] {
+    animation: none;
+  }
+  .fighter {
+    transition: none;
+  }
+}

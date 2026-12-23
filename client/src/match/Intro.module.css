@@ -77,6 +77,32 @@
     bottom: -1vh;
   }
 }
+/* A phone on its side: the emblem moves next to the words. */
+@media (max-height: 480px) {
+  .card {
+    width: min(480px, calc(100% - 200px));
+    padding: 16px 22px 12px 128px;
+    text-align: left;
+    align-items: flex-start;
+  }
+  .icon {
+    top: 50%;
+    left: 16px;
+    width: 96px;
+    height: 96px;
+    margin-top: -48px;
+  }
+  .card h1 {
+    font-size: 32px;
+  }
+  .howTo {
+    font-size: 16px;
+  }
+  .count {
+    height: 60px;
+    font-size: 54px;
+  }
+}
 @keyframes fromLeft {
   from {
     transform: translateX(-110%);

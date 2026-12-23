@@ -144,7 +144,6 @@
   display: grid;
   grid-template-columns: 72px 1fr;
   column-gap: 16px;
-  align-content: center;
   height: 100%;
   padding: 12px;
   border-radius: 20px;

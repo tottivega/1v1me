@@ -49,12 +49,6 @@ export const EyeIcon = glyph(
 export const CheckIcon = glyph(<path d="m4.5 12.5 5 5 10-11" />)
 export const CrossIcon = glyph(<path d="m6 6 12 12M18 6 6 18" />)
 export const BackIcon = glyph(<path d="M20 12H5m6-6.5L4.5 12l6.5 6.5" />)
-export const DiceIcon = glyph(
-  <>
-    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
-    <path d="M8.5 8.5v.1M15.5 15.5v.1M12 12v.1" />
-  </>,
-)
 
 const INK = '#1b1340'
 const line = {

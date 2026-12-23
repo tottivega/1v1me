@@ -1,7 +1,7 @@
 /** Allows bursts of `burst` and a steady `perSecond` after that. */
 export class RateLimit {
   private tokens: number
-  private last = Date.now()
+  private last = performance.now()
 
   constructor(
     private readonly perSecond: number,
@@ -11,7 +11,7 @@ export class RateLimit {
   }
 
   take(): boolean {
-    const now = Date.now()
+    const now = performance.now()
     this.tokens = Math.min(this.burst, this.tokens + ((now - this.last) / 1000) * this.perSecond)
     this.last = now
     if (this.tokens < 1) return false

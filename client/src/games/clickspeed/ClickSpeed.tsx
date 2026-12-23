@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { ClickSpeedView } from '@shared/games/clickspeed'
 import { Fighter, type Mood, type Side } from '../../art/Fighter'
 import { moodAfter } from '../../match/sides'
 import { noise, notes } from '../../lib/sound'
+import { useStageKeys } from '../../lib/useStageKeys'
 import type { Contender, StageProps } from '../types'
 import styles from './ClickSpeed.module.css'
 
@@ -23,7 +24,6 @@ export default function ClickSpeed({
   const counted = view.clicks[me.id]!
   const count = watching || result ? counted : Math.max(mine, counted)
   const theirs = view.clicks[rival.id]!
-  const held = useRef(false)
 
   const thrust = () => {
     if (watching || result) return
@@ -32,26 +32,12 @@ export default function ClickSpeed({
     notes({ f: 240 + Math.min(count, 120) * 6, t: 0.05, type: 'square', gain: 0.09 })
     noise({ f: [500, 1800], t: 0.06, gain: 0.16 })
   }
-  const press = useRef(thrust)
-  press.current = thrust
-
-  // Space and Enter work too, once per press: holding a key is not mashing.
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      if (event.key !== ' ' && event.key !== 'Enter') return
-      event.preventDefault()
-      if (held.current || event.repeat) return
-      held.current = true
-      press.current()
-    }
-    const up = () => (held.current = false)
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-    }
-  }, [])
+  // Holding a key is not mashing: repeats never arrive here.
+  useStageKeys((event) => {
+    if (event.key !== ' ' && event.key !== 'Enter') return false
+    thrust()
+    return true
+  })
 
   // The sky follows whoever leads, so both rockets always stay in frame.
   const lead = Math.max(count, theirs)

@@ -39,7 +39,7 @@
   background: var(--paper);
   font-weight: 600;
 }
-.games svg:first-child {
+.games button > svg {
   width: 78px;
   height: 78px;
 }

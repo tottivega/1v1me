@@ -23,6 +23,15 @@ it('freezes timers and the clock while paused', () => {
   expect(scheduler.now()).toBe(1000)
 })
 
+it('does not notice the wall clock jumping', () => {
+  const scheduler = new Scheduler()
+  const timer = scheduler.after(1000, () => {})
+  vi.advanceTimersByTime(100)
+  vi.setSystemTime(Date.now() + 3600_000)
+  expect(scheduler.now()).toBe(100)
+  expect(timer.remaining()).toBe(900)
+})
+
 it('holds timers that were added while paused', () => {
   const scheduler = new Scheduler()
   const fn = vi.fn()

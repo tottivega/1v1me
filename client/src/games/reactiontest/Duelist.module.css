@@ -1,0 +1,153 @@
+.duelist {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 200 / 340;
+}
+.duelist[data-mirrored='true'] {
+  transform: scaleX(-1);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+.head {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+}
+
+/* The hat rides on the head, so it copies the head's own motion. */
+.hat {
+  transform: translateY(-13px);
+  transform-origin: 100px 160px;
+}
+.duelist[data-pose='steady'] .hat {
+  /* Lower and lower, until only a pair of slits is left. */
+  animation: squint 3s 0.5s ease-in-out both;
+}
+.duelist[data-mood='happy'] .hat {
+  animation: hop 0.5s ease-in-out infinite;
+}
+.duelist[data-pose='caught'] .hat {
+  transform: rotate(-14deg) translateY(-10px);
+}
+.flying {
+  transform: translate(-26px, -52px) rotate(-32deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blown 0.7s cubic-bezier(0.15, 0.8, 0.3, 1);
+}
+.itch {
+  transform-origin: 198px 250px;
+  animation: itch 0.9s ease-in-out infinite;
+}
+.snap {
+  animation: snap 0.14s ease-out;
+}
+.surrender {
+  animation: surrender 0.3s var(--pop);
+}
+.muzzle {
+  opacity: 0;
+  transform-origin: 64px -15px;
+  animation: muzzle 0.32s ease-out;
+}
+.cork {
+  opacity: 0;
+  animation: cork 0.22s linear;
+}
+.smoke {
+  transform-origin: 186px 110px;
+  animation: smoke 1.3s ease-out infinite;
+}
+.trousers {
+  animation: drop 0.5s 0.25s cubic-bezier(0.5, 0, 0.8, 0.5) backwards;
+}
+
+@keyframes squint {
+  from {
+    transform: translateY(-16px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(-13px);
+  }
+  50% {
+    transform: translateY(-24px) rotate(3deg);
+  }
+}
+@keyframes blown {
+  from {
+    transform: translateY(-13px);
+  }
+}
+@keyframes itch {
+  25% {
+    transform: rotate(-7deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes snap {
+  from {
+    transform: translate(-10px, 12px);
+  }
+}
+@keyframes surrender {
+  from {
+    transform: translateY(60px);
+  }
+}
+@keyframes muzzle {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+@keyframes cork {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(420px);
+  }
+}
+@keyframes smoke {
+  from {
+    opacity: 1;
+    transform: translateY(10px) scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.15);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-46px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duelist *,
+  .duelist[data-mood='happy'] .hat {
+    animation: none;
+  }
+}

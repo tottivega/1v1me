@@ -1,0 +1,258 @@
+.stage {
+  /* The watch's width, and the fighters'. */
+  --d: min(59cqh, 46cqw);
+  --f: min(42cqh, 27cqw);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #17616b;
+}
+.say {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 2;
+  padding: 4px 20px 7px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(20px, 4.4cqmin, 32px);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: say 0.2s var(--pop);
+}
+.watch {
+  position: absolute;
+  top: calc(40px + 5cqh);
+  left: 50%;
+  width: var(--d);
+  transform: translateX(-50%);
+}
+.stage[data-phase='reveal'] .watch {
+  animation: clunk 0.35s var(--pop);
+}
+.corner {
+  position: absolute;
+  bottom: -4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--f);
+}
+.left {
+  left: max(1cqw, 50cqw - 88cqh);
+}
+.right {
+  right: max(1cqw, 50cqw - 88cqh);
+}
+.fighter {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: -4%;
+}
+/* Whoever has stopped gets their own light back. */
+.stage[data-dark='true'] .corner:not([data-stopped='true']) {
+  filter: brightness(0.5) saturate(0.7);
+}
+.podium {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--f) * 0.42);
+  min-height: 62px;
+  border: var(--line);
+  border-radius: 12px 12px 0 0;
+  background: var(--side);
+  color: #fff;
+  text-align: center;
+}
+.corner[data-closest='true'] .podium {
+  background: var(--sun);
+  color: var(--ink);
+}
+.lamps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: clamp(14px, calc(var(--f) * 0.07), 18px);
+}
+.lamps span {
+  display: flex;
+  gap: 10px;
+}
+.lamps i {
+  width: clamp(20px, calc(var(--f) * 0.12), 34px);
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.lamps i[data-on='true'] {
+  background: var(--sun);
+}
+.locked {
+  font-family: var(--display);
+  font-size: clamp(19px, calc(var(--f) * 0.13), 34px);
+  animation: say 0.25s var(--pop);
+}
+.miss {
+  display: flex;
+  flex-direction: column;
+  animation: late 0.25s 0.85s var(--pop) backwards;
+}
+.miss b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(27px, calc(var(--f) * 0.2), 52px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.miss b[data-none='true'] {
+  font-size: clamp(20px, calc(var(--f) * 0.13), 34px);
+}
+.miss span {
+  font-weight: 700;
+  font-size: clamp(14px, calc(var(--f) * 0.075), 20px);
+}
+
+.trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  touch-action: none;
+}
+.trigger:focus-visible {
+  outline-offset: -8px;
+  box-shadow: none;
+}
+.button {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: min(230px, 25cqw);
+  height: min(96px, 14cqh);
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--lose);
+  box-shadow:
+    0 16px 0 var(--lose-deep),
+    0 16px 0 4px var(--ink);
+  font-family: var(--display);
+  font-size: 38px;
+  color: #fff;
+  transform: translateX(-50%);
+}
+.button span {
+  -webkit-text-stroke: 7px var(--ink);
+  paint-order: stroke fill;
+}
+.button[data-down='true'] {
+  font-size: 28px;
+  transform: translate(-50%, 13px);
+  box-shadow:
+    0 3px 0 var(--lose-deep),
+    0 3px 0 4px var(--ink);
+}
+.stage[data-phase='ready'] .button,
+.stage[data-phase='reveal'] .button {
+  filter: grayscale(0.7);
+}
+
+@container (max-aspect-ratio: 1) {
+  .stage > * {
+    --d: min(88cqw, 50cqh);
+    --f: min(38cqw, 21cqh);
+  }
+  .say {
+    top: 66px;
+  }
+  .watch {
+    top: 112px;
+  }
+  .corner {
+    bottom: 118px;
+  }
+  .podium {
+    height: 74px;
+    border-radius: 12px;
+  }
+  .button {
+    bottom: 30px;
+    width: min(270px, 74cqw);
+    height: 72px;
+  }
+}
+/* Short phones: the fighters step down beside the button. */
+@container (max-aspect-ratio: 1) and (max-height: 620px) {
+  .stage > * {
+    --d: min(84cqw, 55cqh);
+    --f: 27cqw;
+  }
+  .corner {
+    bottom: -4px;
+  }
+  .podium {
+    height: 66px;
+    border-radius: 12px 12px 0 0;
+  }
+  .button {
+    width: 38cqw;
+    font-size: 30px;
+  }
+  .button[data-down='true'] {
+    font-size: 24px;
+  }
+}
+@container (min-aspect-ratio: 1) and (max-height: 420px) {
+  .stage > * {
+    --d: min(57cqh, 46cqw);
+  }
+  .say {
+    top: 8px;
+    left: calc(50% - 1px);
+    font-size: 18px;
+  }
+  .watch {
+    top: 34px;
+  }
+  .button {
+    bottom: 18px;
+    height: 56px;
+    font-size: 30px;
+    box-shadow:
+      0 9px 0 var(--lose-deep),
+      0 9px 0 4px var(--ink);
+  }
+}
+
+@keyframes say {
+  from {
+    scale: 0.7;
+  }
+}
+@keyframes late {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes clunk {
+  from {
+    transform: translateX(-50%) scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .say,
+  .locked,
+  .miss,
+  .stage[data-phase='reveal'] .watch {
+    animation: none;
+  }
+}

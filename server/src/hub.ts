@@ -219,7 +219,7 @@ export class Hub {
 
   private attach(hosted: HostedRoom, memberId: string, address: Address): void {
     hosted.addresses.set(memberId, address)
-    hosted.heardFrom.set(memberId, Date.now())
+    hosted.heardFrom.set(memberId, performance.now())
   }
 
   private async open(roomId: string, create: boolean): Promise<HostedRoom | null> {
@@ -385,7 +385,7 @@ export class Hub {
       }
       for (const [memberId, address] of [...hosted.addresses]) {
         if (address.instanceId === this.directory.instanceId) continue
-        if (Date.now() - (hosted.heardFrom.get(memberId) ?? 0) < REMOTE_SILENCE_MS) continue
+        if (performance.now() - (hosted.heardFrom.get(memberId) ?? 0) < REMOTE_SILENCE_MS) continue
         this.forgetMember(hosted, memberId)
         hosted.room.disconnect(memberId)
       }
@@ -419,7 +419,7 @@ export class Hub {
         const alive = new Set(wire.from.map(keyOf))
         for (const hosted of this.hosted.values()) {
           for (const [memberId, address] of hosted.addresses) {
-            if (alive.has(keyOf(address))) hosted.heardFrom.set(memberId, Date.now())
+            if (alive.has(keyOf(address))) hosted.heardFrom.set(memberId, performance.now())
           }
         }
         return

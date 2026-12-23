@@ -37,15 +37,15 @@ export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Conne
   let attempts = 0
   let closed = false
   let retry: ReturnType<typeof setTimeout> | undefined
-  let heardAt = Date.now()
-  let openedAt = Date.now()
+  let heardAt = performance.now()
+  let openedAt = performance.now()
   let replacement: WebSocket | null = null
 
   const listen = (current: WebSocket) => {
     socket = current
-    heardAt = openedAt = Date.now()
+    heardAt = openedAt = performance.now()
     current.onmessage = (event) => {
-      heardAt = Date.now()
+      heardAt = performance.now()
       if (current !== socket || closed) return
       const message = JSON.parse(String(event.data)) as ServerMessage
       // While we replace this socket, "your seat moved" is about ourselves.
@@ -89,7 +89,7 @@ export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Conne
   const keepalive = setInterval(() => {
     if (socket.readyState !== WebSocket.OPEN) return
     // A phone that slept can hold a dead socket that still claims to be open.
-    if (Date.now() - heardAt > SILENCE_MS) return socket.close()
+    if (performance.now() - heardAt > SILENCE_MS) return socket.close()
     socket.send('{"type":"ping"}')
   }, KEEPALIVE_MS)
 
@@ -109,7 +109,7 @@ export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Conne
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message))
     },
     refresh() {
-      const old = Date.now() - openedAt > RENEW_AFTER_MS
+      const old = performance.now() - openedAt > RENEW_AFTER_MS
       if (old && !replacement && socket.readyState === WebSocket.OPEN) renew()
     },
     close() {

@@ -1,0 +1,224 @@
+.town {
+  /* Rows of buildings are this tall; the street starts at the horizon. */
+  --row: min(64cqh, 66cqw);
+  --horizon: 40cqh;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sky);
+}
+.town svg {
+  position: absolute;
+  overflow: visible;
+}
+.town path,
+.town rect,
+.town circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.sun,
+.halo {
+  position: absolute;
+  bottom: calc(var(--horizon) + var(--row) * 0.62);
+  left: 50%;
+  width: calc(var(--row) * 0.56);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun-core);
+  transform: translate(-50%, 50%);
+}
+.halo {
+  background: var(--sun-halo);
+  transform: translate(-50%, 50%) scale(1.5);
+  animation: heat 2.6s ease-in-out infinite;
+}
+.rays {
+  top: calc(100% - var(--horizon) - var(--row) * 0.4 - 150cqmax);
+  left: calc(50% - 150cqmax);
+  width: 300cqmax;
+  height: 300cqmax;
+  fill: var(--ray);
+}
+.mesas {
+  bottom: calc(var(--horizon) - 2px);
+  left: 0;
+  width: 100%;
+  height: calc(var(--row) * 0.4);
+  fill: var(--mesa);
+}
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--horizon);
+  border-top: 3px solid var(--ink);
+  background: var(--sand);
+}
+.street {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--horizon);
+}
+.town .street {
+  overflow: hidden;
+}
+.dust {
+  fill: var(--dust);
+}
+.rut {
+  fill: var(--sand);
+}
+
+.tower {
+  bottom: calc(var(--horizon) - 2px);
+  left: 50%;
+  height: calc(var(--row) * 0.62);
+  transform: translateX(-50%);
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.face {
+  fill: var(--face);
+}
+.hands {
+  stroke: var(--ink);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.row {
+  bottom: calc(var(--horizon) - var(--row) * 0.216);
+  width: calc(var(--row) * 2);
+  height: var(--row);
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.left {
+  right: calc(50% + var(--row) * 0.12);
+}
+.right {
+  left: calc(50% + var(--row) * 0.12);
+}
+.a {
+  fill: var(--wall-a);
+}
+.b {
+  fill: var(--wall-b);
+}
+.c {
+  fill: var(--wall-c);
+}
+.d {
+  fill: var(--wall-d);
+}
+.shade {
+  fill: var(--ink);
+  stroke: none;
+  opacity: 0.13;
+}
+.plank {
+  stroke-width: 2px;
+  opacity: 0.18;
+}
+.line {
+  fill: none;
+}
+.glass {
+  fill: var(--glass);
+}
+.dark {
+  fill: var(--porch);
+}
+.door {
+  fill: var(--wall-c);
+}
+.awning {
+  fill: var(--awning);
+}
+.post {
+  fill: none;
+  stroke-width: 5px;
+}
+.walk {
+  fill: var(--walk);
+}
+.board {
+  fill: var(--board);
+}
+.letters {
+  stroke: none;
+  fill: var(--ink);
+  font-family: var(--display);
+  text-anchor: middle;
+}
+
+.roll {
+  position: absolute;
+  bottom: calc(var(--horizon) * 0.62);
+  left: 0;
+  width: calc(var(--row) * 0.17);
+  aspect-ratio: 1;
+  opacity: var(--weed);
+  animation: roll 5.4s 0.5s linear both;
+}
+.weed {
+  width: 100%;
+  height: 100%;
+  fill: #c98a45;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  animation: tumble 0.9s linear infinite;
+}
+.weed path {
+  fill: none;
+}
+
+@keyframes heat {
+  50% {
+    transform: translate(-50%, 50%) scale(1.62);
+  }
+}
+@keyframes roll {
+  0% {
+    transform: translate(-20cqw, 0);
+  }
+  12% {
+    transform: translate(0, -5cqh);
+  }
+  25% {
+    transform: translate(18cqw, 0);
+  }
+  36% {
+    transform: translate(35cqw, -7cqh);
+  }
+  50% {
+    transform: translate(54cqw, 0);
+  }
+  62% {
+    transform: translate(70cqw, -4cqh);
+  }
+  75% {
+    transform: translate(86cqw, 0);
+  }
+  100% {
+    transform: translate(118cqw, -4cqh);
+  }
+}
+@keyframes tumble {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .weed {
+    animation: none;
+  }
+  .roll {
+    left: 47%;
+    animation: none;
+  }
+}

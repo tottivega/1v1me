@@ -1,0 +1,249 @@
+.stage {
+  /* Bleached by the sun. */
+  --sky: #ffebb8;
+  --sun-core: #fffdf2;
+  --sun-halo: #fff5d2;
+  --ray: transparent;
+  --mesa: #f6c08d;
+  --sand: #eebb7c;
+  --dust: #fbdca6;
+  --wall-a: #e98f6a;
+  --wall-b: #f7cf9c;
+  --wall-c: #a9c4ad;
+  --wall-d: #d9775a;
+  --glass: #fff6dc;
+  --porch: #6b3b3a;
+  --awning: #fff1d2;
+  --walk: #c98a5a;
+  --board: #fff6dc;
+  --face: #fffdf2;
+  --weed: 1;
+  /* Figures are 1.7 times as tall as wide. */
+  --w: min(50cqw, 47cqh);
+  --inset: max(-2cqw, 50cqw - 80cqh);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #ffebb8;
+}
+.stage[data-lit='true'] {
+  --sky: #ffd22e;
+  --sun-core: #fff;
+  --sun-halo: #ffd22e;
+  --ray: #ff4a2e;
+  --mesa: #a3142f;
+  --sand: #a3142f;
+  --dust: #ff4a2e;
+  --wall-a: #3a1d52;
+  --wall-b: #3a1d52;
+  --wall-c: #3a1d52;
+  --wall-d: #3a1d52;
+  --glass: #ffd22e;
+  --porch: #1b1340;
+  --awning: #56256a;
+  --walk: #1b1340;
+  --board: #ffd22e;
+  --face: #fff;
+  --weed: 0;
+}
+.scene {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  transform-origin: 50% 70%;
+}
+.stage[data-phase='steady'] .scene {
+  animation: close-in 5.2s linear both;
+}
+.stage[data-phase='draw'] .scene {
+  transform: scale(1.06);
+  animation: jolt 0.24s ease-out;
+}
+.spot {
+  position: absolute;
+  bottom: 3cqh;
+  width: var(--w);
+}
+.mine {
+  left: var(--inset);
+}
+.theirs {
+  right: var(--inset);
+}
+
+.words {
+  position: absolute;
+  top: 22px;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: clamp(15px, 3cqmin, 20px);
+  text-align: center;
+  pointer-events: none;
+}
+.words strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(44px, 12cqmin, 84px);
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 0.17em var(--ink);
+  paint-order: stroke fill;
+  text-wrap: balance;
+  animation: land 0.3s var(--pop);
+}
+.words span {
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+}
+.words .steady {
+  color: var(--sun);
+  animation: none;
+}
+.words .draw {
+  font-size: clamp(100px, 29cqmin, 250px);
+  transform: rotate(-5deg);
+  animation: slam 0.16s ease-out;
+}
+.words .oops {
+  color: var(--lose);
+  -webkit-text-stroke-color: #fff;
+  filter: drop-shadow(0 5px 0 var(--ink));
+}
+
+.times {
+  position: absolute;
+  right: 0;
+  bottom: 4cqh;
+  left: 0;
+  height: 0;
+  pointer-events: none;
+}
+.time {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--inset) + var(--w) / 2);
+  padding: 2px 16px 5px;
+  border: var(--line);
+  border-radius: 10px;
+  background: #fff1d2;
+  box-shadow: var(--lift);
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-3deg);
+  animation: plank 0.25s var(--pop);
+}
+.time + .time {
+  right: calc(var(--inset) + var(--w) / 2);
+  left: auto;
+  transform: translateX(50%) rotate(3deg);
+}
+.time b {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(30px, 8cqmin, 56px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.time[data-best='true'] {
+  background: var(--sun);
+}
+
+.trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  touch-action: none;
+}
+.trigger:focus-visible {
+  outline-offset: -8px;
+  box-shadow: none;
+}
+
+/* Portrait: too narrow to face off side by side, so the rival stands up the street. */
+@container (max-aspect-ratio: 4 / 5) {
+  .mine {
+    z-index: 1;
+    left: -7cqw;
+    width: min(60cqw, 34cqh);
+  }
+  .theirs {
+    right: -1cqw;
+    bottom: 13cqh;
+    width: min(43cqw, 26cqh);
+  }
+  .time {
+    left: 23cqw;
+  }
+  .time + .time {
+    right: 21cqw;
+    bottom: 8cqh;
+  }
+}
+/* Phones: the words move below the corner buttons. */
+@container (max-width: 700px) {
+  .words {
+    top: 72px;
+  }
+}
+@container (min-aspect-ratio: 1) and (max-height: 420px) {
+  .spot,
+  .times {
+    --inset: max(-2cqw, 50cqw - 104cqh);
+  }
+  .words {
+    top: 10px;
+  }
+  .words strong {
+    font-size: 40px;
+  }
+  .words .draw {
+    font-size: 110px;
+  }
+}
+
+@keyframes close-in {
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes jolt {
+  0% {
+    transform: scale(1.2) rotate(-1.2deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(0.8deg);
+  }
+}
+@keyframes slam {
+  from {
+    transform: rotate(-9deg) scale(1.7);
+  }
+}
+@keyframes land {
+  from {
+    transform: scale(0.6);
+  }
+}
+@keyframes plank {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .scene,
+  .words strong,
+  .words .draw,
+  .time {
+    animation: none;
+  }
+}
