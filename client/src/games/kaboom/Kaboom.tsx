@@ -214,7 +214,7 @@ export default function Kaboom({
           data-tone={boom ? 'boom' : phase === 'safe' ? 'safe' : 'turn'}
           style={{ '--turn': `var(--${active.side})` } as CSSProperties}
         >
-          <strong data-long={title.length > 14}>{title}</strong>
+          <strong data-long={title.length > 11}>{title}</strong>
           <span>{hint}</span>
         </div>
       )}

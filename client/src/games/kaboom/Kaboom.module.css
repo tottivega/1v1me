@@ -252,7 +252,7 @@
   text-overflow: ellipsis;
 }
 .banner strong[data-long='true'] {
-  font-size: clamp(19px, 5cqmin, 40px);
+  font-size: clamp(15px, 4.3cqmin, 40px);
 }
 .banner span {
   font-weight: 700;
