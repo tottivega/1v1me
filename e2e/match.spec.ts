@@ -79,6 +79,20 @@ test('a reload mid-match returns to the same seat', async ({ browser, contextOpt
   await expect(ann.getByText('Bob dropped out')).toBeHidden()
 })
 
+test('quick taps on the rules all count over a slow line', async ({ browser, contextOptions }) => {
+  const ann = await person(browser, 'Ann', contextOptions)
+  await ann.routeWebSocket(/\/api\/ws/, (line) => {
+    const server = line.connectToServer()
+    server.onMessage((message) => void setTimeout(() => line.send(message), 400))
+  })
+  await ann.goto(newRoom())
+  await ann.getByRole('button', { name: 'Kaboom' }).click()
+  await ann.getByRole('button', { name: 'Coin Flip' }).click()
+  await ann.getByRole('button', { name: 'Click Speed' }).click()
+  await ann.waitForTimeout(1500)
+  await expect(ann.getByText('10 of 13 games are in')).toBeVisible()
+})
+
 test('keys pressed while the match is paused count for nothing', async ({
   browser,
   contextOptions,

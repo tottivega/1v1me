@@ -8,6 +8,7 @@ import { BackIcon, CheckIcon, SmileIcon } from '../art/icons'
 import { setFighter } from '../lib/storage'
 import { inviteLink, share } from '../lib/share'
 import { sfx } from '../lib/sound'
+import { useRules } from '../lib/useRules'
 import { Waiting } from '../match/MatchView'
 import { corners, sideOf } from '../match/sides'
 import { useStore } from '../store'
@@ -183,17 +184,16 @@ const DRAFTS = [
 ] as const
 
 function Rules({ room, editable }: { room: RoomView; editable: boolean }) {
-  const { send } = useStore()
-  const { config } = room
+  const [config, changeRules] = useRules(room.config)
   const change = (patch: Partial<RoomConfig>) => {
     sfx.tap()
-    send({ type: 'config', config: { ...config, ...patch } })
+    changeRules(() => patch)
   }
   const toggle = (id: GameId) => {
-    const games = config.games.includes(id)
-      ? config.games.filter((game) => game !== id)
-      : GAME_IDS.filter((game) => game === id || config.games.includes(game))
-    if (games.length > 0) change({ games })
+    sfx.tap()
+    changeRules(({ games }) => ({
+      games: GAME_IDS.filter((game) => games.includes(game) !== (game === id)),
+    }))
   }
   const host = room.players.find((p) => p.id === room.hostId)
   return (
