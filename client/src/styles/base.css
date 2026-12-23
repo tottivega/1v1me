@@ -1,0 +1,130 @@
+@font-face {
+  font-family: 'Lilita One';
+  src: url('/fonts/lilita-one.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rubik';
+  src: url('/fonts/rubik.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  /* Everything is outlined in ink. There is no black. */
+  --ink: #1b1340;
+  --ink-soft: #564f80;
+  --paper: #ffffff;
+  --mist: #e9edff;
+  --mist-deep: #cbd4fb;
+
+  /* The two corners. Whoever joined first is blue. */
+  --blue: #2f6bff;
+  --blue-deep: #1d49c4;
+  --blue-pale: #cfdcff;
+  --orange: #ff7a1a;
+  --orange-deep: #d4520a;
+  --orange-pale: #ffdfc4;
+
+  --sun: #ffd22e;
+  --sun-deep: #eda912;
+  --win: #1fbf6b;
+  --win-deep: #12904d;
+  --lose: #ff3d5a;
+  --lose-deep: #c91f3c;
+
+  --display: 'Lilita One', 'Arial Black', sans-serif;
+  --body: 'Rubik', system-ui, sans-serif;
+
+  --line: 4px solid var(--ink);
+  --line-thin: 3px solid var(--ink);
+  /* A hard edge below, as if cut from card. */
+  --lift: 0 6px 0 var(--ink);
+  --lift-small: 0 4px 0 var(--ink);
+
+  --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Mashing buttons must not zoom, select or bounce the page. */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--mist);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+svg {
+  flex: none;
+}
+
+:focus-visible {
+  outline: 4px solid var(--sun);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

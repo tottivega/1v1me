@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { createClient, type RedisClientType } from 'redis'
 import type { RoomSnapshot } from '@shared/engine/room'
-import type { Directory, OpenRoom } from './directory'
+import type { OpenRoom } from '@shared/protocol'
+import type { Directory } from './directory'
 
 /** Every key and channel starts with this, so a shared database stays tidy. */
 const PREFIX = '1v1me'

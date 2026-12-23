@@ -1,0 +1,126 @@
+.intro {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(430px, calc(100% - 32px));
+  padding: 62px 28px 22px;
+  border: var(--line);
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 8px 0 var(--ink);
+  text-align: center;
+  animation: slam 0.45s var(--pop) both;
+}
+.icon {
+  position: absolute;
+  top: -56px;
+  width: 106px;
+  height: 106px;
+  animation: land 0.5s 0.12s var(--pop) both;
+}
+.round {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.card h1 {
+  margin: 2px 0 8px;
+  font-size: clamp(34px, 9vw, 46px);
+}
+.howTo {
+  max-width: 30ch;
+  font-size: 18px;
+  text-wrap: balance;
+}
+.count {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  margin-top: 6px;
+  font-family: var(--display);
+  font-size: 74px;
+  line-height: 1;
+}
+.count span {
+  animation: count 1s both;
+}
+.fighter {
+  position: absolute;
+  width: min(36vw, 58vh);
+  aspect-ratio: 1;
+  bottom: -2vh;
+}
+.left {
+  left: -1vw;
+  animation: fromLeft 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+.right {
+  right: -1vw;
+  animation: fromRight 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@media (max-aspect-ratio: 4/5) {
+  .fighter {
+    width: min(48vw, 26vh);
+  }
+  .left {
+    top: 1vh;
+    bottom: auto;
+    left: 2vw;
+  }
+  .right {
+    right: 2vw;
+    bottom: -1vh;
+  }
+}
+@keyframes fromLeft {
+  from {
+    transform: translateX(-110%);
+  }
+}
+@keyframes fromRight {
+  from {
+    transform: translateX(110%);
+  }
+}
+@keyframes slam {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes land {
+  from {
+    transform: translateY(-60px) rotate(-25deg);
+    opacity: 0;
+  }
+}
+@keyframes count {
+  0% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fighter,
+  .card,
+  .icon,
+  .count span {
+    animation: none;
+  }
+}

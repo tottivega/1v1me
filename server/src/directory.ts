@@ -1,10 +1,5 @@
+import type { OpenRoom } from '@shared/protocol'
 import type { RoomSnapshot } from '@shared/engine/room'
-
-export interface OpenRoom {
-  roomId: string
-  host: string
-  since: number
-}
 
 /**
  * Where rooms are findable from.

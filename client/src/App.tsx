@@ -1,28 +1,75 @@
-import { Routes, Route } from 'react-router-dom'
-import HomePage from './pages/HomePage'
-import RoomPage from './pages/RoomPage'
-import SpectatePage from './pages/SpectatePage'
-import RoomsPage from './pages/RoomsPage'
-import DevPanel from './components/DevPanel'
-import ErrorToast from './components/ErrorToast'
-import SoundToggle from './components/SoundToggle'
-import LandscapeWarning from './components/LandscapeWarning'
-import { useGameStore } from './store/gameStore'
+import { useEffect, useState } from 'react'
+import { BrowserRouter, Link, Route, Routes, useNavigate, useParams } from 'react-router'
+import { isGameId } from '@shared/catalog'
+import { getNickname, getSeat } from './lib/storage'
+import { parseRoomCode } from './lib/roomCode'
+import { Home } from './pages/Home'
+import { JoinRoom } from './pages/JoinRoom'
+import { Room } from './pages/Room'
+import { Rooms } from './pages/Rooms'
+import { Notice } from './pages/Notice'
+import { useStore } from './store'
 
-export default function App() {
-  const wsStatus = useGameStore((s) => s.wsStatus)
+export function App() {
   return (
-    <>
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/rooms" element={<RoomsPage />} />
-        <Route path="/room/:roomId" element={<RoomPage />} />
-        <Route path="/spectate/:roomId" element={<SpectatePage />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/rooms" element={<Rooms />} />
+        <Route path="/room/:roomId" element={<RoomRoute />} />
+        <Route path="/watch/:roomId" element={<WatchRoute />} />
+        <Route path="/practice/:game?" element={<PracticeRoute />} />
+        <Route
+          path="*"
+          element={
+            <Notice title="There is no page here">
+              <Link to="/">Go to the start page</Link>
+            </Notice>
+          }
+        />
       </Routes>
-      {import.meta.env.DEV && wsStatus !== 'connected' && <DevPanel />}
-      <ErrorToast />
-      <SoundToggle />
-      <LandscapeWarning />
-    </>
+    </BrowserRouter>
+  )
+}
+
+function RoomRoute() {
+  const roomId = parseRoomCode(useParams().roomId ?? '')
+  // Someone who opens an invite needs a name first. A returning player does not.
+  const [named, setNamed] = useState(() => getNickname() !== '' || getSeat(roomId) !== null)
+  if (!named) return <JoinRoom roomId={roomId} onReady={() => setNamed(true)} />
+  return <Seat key={roomId} start={() => useStore.getState().enter(roomId)} />
+}
+
+function WatchRoute() {
+  const roomId = parseRoomCode(useParams().roomId ?? '')
+  return <Seat key={roomId} start={() => useStore.getState().watch(roomId)} />
+}
+
+function PracticeRoute() {
+  const { game } = useParams()
+  return (
+    <Seat
+      key={game ?? 'all'}
+      start={() => useStore.getState().practise(isGameId(game) ? game : undefined)}
+    />
+  )
+}
+
+/** Connects on the way in and hangs up on the way out. */
+function Seat({ start }: { start: () => void }) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    start()
+    return () => useStore.getState().hangUp()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- remounted by `key` when the target changes
+  }, [])
+  return (
+    <Room
+      onRetry={start}
+      onLeave={() => {
+        useStore.getState().leave()
+        void navigate('/')
+      }}
+    />
   )
 }

@@ -121,11 +121,28 @@ export type ErrorCode =
   | 'seat_moved'
 
 export type ServerMessage =
-  | { type: 'welcome'; playerId: string; token: string }
+  | { type: 'welcome'; roomId: string; playerId: string; token: string }
   | { type: 'watching' }
   | { type: 'room'; room: RoomView }
-  | { type: 'game'; round: number; state: unknown; clock: ClockView | null }
+  | {
+      type: 'game'
+      round: number
+      state: unknown
+      clock: ClockView | null
+      /** Set once the game is decided, while its ending plays out. */
+      result: { winnerId: string | null } | null
+    }
   | { type: 'emote'; from: string; playerId: string | null; emote: Emote }
   | { type: 'error'; code: ErrorCode; message: string }
   | { type: 'restarting' }
   | { type: 'pong' }
+
+/** A room with a free seat, as listed by `GET /api/rooms`. */
+export interface OpenRoom {
+  roomId: string
+  host: string
+  fighter: FighterId
+  bestOf: BestOf
+  /** Epoch ms. */
+  since: number
+}

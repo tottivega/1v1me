@@ -291,7 +291,7 @@ export class Hub {
     const { room } = hosted
     if (room.isOpen) {
       hosted.listed = true
-      await this.directory.list({ roomId: room.id, host: room.hostName, since: room.createdAt })
+      await this.directory.list(room.listing)
     } else if (hosted.listed) {
       hosted.listed = false
       await this.directory.unlist(room.id)

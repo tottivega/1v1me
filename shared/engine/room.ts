@@ -7,6 +7,7 @@ import {
   type Emote,
   type ErrorCode,
   type GameInput,
+  type OpenRoom,
   type RoomConfig,
   type RoomPhase,
   type RoomView,
@@ -233,8 +234,16 @@ export class Room {
     return this.phase === 'lobby' && this.players.length === 1 && this.players[0]!.connected
   }
 
-  get hostName(): string {
-    return this.players[0]?.nickname ?? ''
+  /** How this room introduces itself in the list of open rooms. */
+  get listing(): OpenRoom {
+    const host = this.players[0]
+    return {
+      roomId: this.id,
+      host: host?.nickname ?? '',
+      fighter: host?.fighter ?? FIGHTERS[0],
+      bestOf: this.config.bestOf,
+      since: this.createdAt,
+    }
   }
 
   // ── Messages ────────────────────────────────────────────────────────────────
@@ -551,7 +560,12 @@ export class Room {
   }
 
   private welcome(player: Player): void {
-    this.deps.send(player.id, { type: 'welcome', playerId: player.id, token: player.token })
+    this.deps.send(player.id, {
+      type: 'welcome',
+      roomId: this.id,
+      playerId: player.id,
+      token: player.token,
+    })
   }
 
   private changed(): void {
@@ -570,6 +584,7 @@ export class Room {
       round: this.match.round,
       state: this.round.view(viewer),
       clock: this.round.clockView(),
+      result: this.round.result,
     })
   }
 

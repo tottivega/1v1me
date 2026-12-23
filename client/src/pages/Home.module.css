@@ -1,0 +1,222 @@
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: min(100dvh, 980px);
+  padding: 64px 16px 48px;
+  border-bottom: var(--line);
+}
+.sound {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: 0 26px 22px;
+  border: var(--line);
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow: 0 9px 0 var(--ink);
+}
+.card > h1 {
+  align-self: center;
+  width: 270px;
+  margin-top: -44px;
+}
+.pitch {
+  font-size: 18px;
+  text-align: center;
+  text-wrap: balance;
+}
+.identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.avatar {
+  position: relative;
+  flex: none;
+  width: 68px;
+  height: 68px;
+  padding: 5px 5px 0;
+  border: var(--line);
+  border-radius: 20px;
+  background: var(--blue-pale);
+}
+.avatar i {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.identity label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.card input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: var(--line-thin);
+  border-radius: 14px;
+  background: var(--mist);
+  font-size: 18px;
+  font-weight: 500;
+}
+.card input[aria-invalid='true'] {
+  border-color: var(--lose-deep);
+}
+.card input::placeholder {
+  color: var(--ink-soft);
+}
+.help {
+  color: var(--lose-deep);
+  font-weight: 600;
+}
+.join {
+  display: flex;
+  gap: 10px;
+}
+.open {
+  align-self: center;
+  font-weight: 600;
+}
+.you,
+.challenger {
+  position: absolute;
+  bottom: -14px;
+  width: min(33vw, 56vh);
+  aspect-ratio: 1;
+}
+.you {
+  left: 2vw;
+}
+.challenger {
+  right: 2vw;
+}
+/* Whoever is coming: a shape in the other corner until they arrive. */
+.challenger svg {
+  filter: brightness(0) invert(29%) sepia(86%) saturate(1700%) hue-rotate(4deg) brightness(72%);
+}
+.challenger span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: min(15vw, 25vh);
+  color: var(--sun);
+  -webkit-text-stroke: 14px var(--ink);
+  paint-order: stroke fill;
+}
+.games,
+.past {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 56px 20px 24px;
+}
+.games h2,
+.past h2 {
+  font-size: clamp(32px, 6vw, 48px);
+}
+.games > p {
+  margin: 6px 0 24px;
+  font-size: 18px;
+}
+.games ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 6px 20px;
+}
+.games a {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  column-gap: 16px;
+  align-content: center;
+  height: 100%;
+  padding: 12px;
+  border-radius: 20px;
+  text-decoration: none;
+}
+.games a:hover {
+  background: var(--mist-deep);
+}
+.games a svg {
+  grid-row: 1 / 3;
+  width: 72px;
+  height: 72px;
+}
+.games strong {
+  align-self: end;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.games a span {
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+.past ul {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin-top: 16px;
+}
+.past li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 18px;
+}
+.past li svg {
+  width: 48px;
+  height: 48px;
+}
+.past strong {
+  margin-left: auto;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+}
+.footer {
+  padding: 32px 20px 40px;
+  text-align: center;
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .hero {
+    min-height: 100dvh;
+    padding: 150px 16px 130px;
+  }
+  .you {
+    top: 14px;
+    bottom: auto;
+    left: 8px;
+    width: 132px;
+  }
+  .challenger {
+    right: 8px;
+    bottom: -8px;
+    width: 124px;
+  }
+  .challenger span {
+    font-size: 58px;
+    -webkit-text-stroke-width: 9px;
+  }
+  .card {
+    padding: 0 20px 20px;
+  }
+}

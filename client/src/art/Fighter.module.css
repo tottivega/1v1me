@@ -1,0 +1,82 @@
+.fighter {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.head {
+  transform-origin: 100px 160px;
+}
+
+.idle .head {
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.idle .eyes,
+.focus .eyes {
+  transform-origin: 100px 90px;
+  animation: blink 4.3s infinite;
+}
+.focus .head {
+  animation: breathe 1.3s ease-in-out infinite;
+}
+.happy .head {
+  animation: hop 0.5s ease-in-out infinite;
+}
+.worried .head {
+  animation: shiver 0.16s linear infinite;
+}
+.hurt .head {
+  transform: rotate(-9deg) translateY(5px);
+}
+.sweat {
+  animation: drip 0.9s ease-in infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: translateY(3px) scaleY(0.985);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-11px) rotate(3deg);
+  }
+}
+@keyframes shiver {
+  25% {
+    transform: translateX(-1.6px);
+  }
+  75% {
+    transform: translateX(1.6px);
+  }
+}
+@keyframes drip {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fighter * {
+    animation: none !important;
+  }
+}

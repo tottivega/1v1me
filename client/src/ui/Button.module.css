@@ -1,0 +1,71 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 22px 12px;
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: var(--lift);
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.1;
+  text-decoration: none;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    filter 0.12s;
+}
+.button:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.button:disabled {
+  opacity: 0.55;
+}
+.primary {
+  background: var(--sun);
+}
+.plain {
+  background: var(--paper);
+}
+.win {
+  background: var(--win);
+  color: #fff;
+}
+.big {
+  padding: 16px 32px 18px;
+  border-radius: 20px;
+  font-size: 27px;
+}
+.small {
+  padding: 7px 14px 8px;
+  border-width: 3px;
+  border-radius: 12px;
+  box-shadow: var(--lift-small);
+  font-size: 16px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--line-thin);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.icon:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .button:hover:not(:disabled),
+  .icon:hover {
+    filter: brightness(1.06);
+  }
+  .plain:hover:not(:disabled),
+  .icon:hover {
+    background: var(--mist);
+  }
+}

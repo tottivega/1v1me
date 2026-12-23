@@ -1,0 +1,100 @@
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+  color: #fff;
+  animation: fade 0.2s;
+}
+.band {
+  width: 110%;
+  border-block: var(--line);
+  box-shadow: 0 10px 0 var(--ink);
+  transform: rotate(-3deg);
+  animation: sweep 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
+}
+.inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 4vw, 56px);
+  padding: 22px 8% 0;
+  transform: rotate(3deg);
+}
+.fighter {
+  flex: none;
+  width: clamp(92px, 21vw, 220px);
+  aspect-ratio: 1;
+  margin-bottom: -6px;
+}
+.text {
+  align-self: center;
+  padding-bottom: 20px;
+  text-align: center;
+}
+.text h1 {
+  font-size: clamp(24px, 5vw, 46px);
+  overflow-wrap: anywhere;
+}
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-family: var(--display);
+  font-size: clamp(56px, 11vw, 100px);
+  line-height: 1.05;
+}
+.score i {
+  width: 0.28em;
+  height: 7px;
+  border-radius: 9px;
+  background: currentColor;
+}
+.bump {
+  color: var(--sun);
+  -webkit-text-stroke: 0.09em var(--ink);
+  paint-order: stroke fill;
+  animation: bump 0.6s 0.35s var(--pop) both;
+}
+.next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  font-weight: 600;
+}
+.next button {
+  color: var(--ink);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  from {
+    transform: rotate(-3deg) translateX(-110%);
+  }
+}
+@keyframes bump {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .bump {
+    animation: none;
+  }
+}

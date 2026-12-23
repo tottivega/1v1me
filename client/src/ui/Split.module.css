@@ -1,0 +1,37 @@
+.split {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
+}
+.first,
+.second {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+/* Rays converge on the middle, where the two sides meet. */
+.first {
+  clip-path: polygon(0 0, calc(56% - 5px) 0, calc(44% - 5px) 100%, 0 100%);
+  background: repeating-conic-gradient(
+    from 4deg at 50% 50%,
+    var(--left) 0 9deg,
+    color-mix(in srgb, var(--left) 90%, #fff) 9deg 18deg
+  );
+}
+.second {
+  clip-path: polygon(calc(56% + 5px) 0, 100% 0, 100% 100%, calc(44% + 5px) 100%);
+  background: repeating-conic-gradient(
+    from 4deg at 50% 50%,
+    var(--right) 0 9deg,
+    color-mix(in srgb, var(--right) 90%, #fff) 9deg 18deg
+  );
+}
+@media (max-aspect-ratio: 4/5) {
+  .first {
+    clip-path: polygon(0 0, 100% 0, 100% calc(46% - 5px), 0 calc(54% - 5px));
+  }
+  .second {
+    clip-path: polygon(0 calc(54% + 5px), 100% calc(46% + 5px), 100% 100%, 0 100%);
+  }
+}

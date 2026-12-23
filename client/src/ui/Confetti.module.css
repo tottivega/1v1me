@@ -1,0 +1,23 @@
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -30px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  animation: fall linear 2 both;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(900deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

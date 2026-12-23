@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CONFIG, TIMING, type RoomSnapshot } from '@shared/engine/room'
 import type { ClientMessage, RoomView, ServerMessage } from '@shared/protocol'
-import type { Directory, OpenRoom } from './directory'
+import type { OpenRoom } from '@shared/protocol'
+import type { Directory } from './directory'
 import { HEARTBEAT_MS, Hub } from './hub'
 
 /** Stands in for Redis: everything asynchronous, everything copied, claims that expire. */

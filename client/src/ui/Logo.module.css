@@ -1,0 +1,14 @@
+.logo {
+  line-height: 0;
+}
+.logo svg {
+  width: 100%;
+  overflow: visible;
+  font-family: var(--display);
+}
+.ink > * {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 15;
+  stroke-linejoin: round;
+}

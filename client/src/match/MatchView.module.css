@@ -1,0 +1,50 @@
+.match {
+  --hud: 72px;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.loading,
+.broken {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+.loading svg {
+  width: 96px;
+}
+.waiting {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  color: #fff;
+  font-size: 18px;
+  text-align: center;
+}
+.waiting h2 {
+  font-size: clamp(30px, 7vw, 44px);
+}
+@media (max-width: 560px) {
+  .match {
+    --hud: 60px;
+  }
+}

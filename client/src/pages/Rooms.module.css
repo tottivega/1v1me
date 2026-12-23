@@ -1,0 +1,47 @@
+.rooms {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  width: min(620px, 100%);
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  font-size: 18px;
+}
+.rooms > a {
+  font-weight: 600;
+}
+.rooms h1 {
+  font-size: clamp(36px, 8vw, 54px);
+}
+.rooms ul {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.rooms li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px 10px 12px;
+  border: var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+.rooms li svg {
+  width: 62px;
+  height: 62px;
+}
+.rooms li span {
+  flex: 1;
+  min-width: 0;
+}
+.rooms li strong {
+  display: block;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}

@@ -24,6 +24,8 @@ export class Round {
   private state: unknown
   private started = false
   private finished = false
+  /** Set once the game is decided, while its ending plays out. */
+  result: { winnerId: string | null } | null = null
   private clock: { timer: Timer; totalMs: number } | null = null
   private pendingSync: Timer | null = null
 
@@ -55,6 +57,7 @@ export class Round {
       finish: (winnerId, lingerMs = DEFAULT_LINGER_MS) => {
         if (this.finished) return
         this.finished = true
+        this.result = { winnerId }
         this.clock = null
         this.scheduler.dispose()
         if (this.started) options.onSync()
