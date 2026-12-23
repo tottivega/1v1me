@@ -632,8 +632,8 @@
   }
 }
 
-/* Sideways phones: words move beside the goal. */
-@container (max-height: 420px) and (min-width: 561px) {
+/* Sideways phones and short windows: words move beside the goal. */
+@container (max-height: 560px) and (min-width: 561px) {
   .scene > * {
     --gw: min(50cqw, 130cqh);
     --gh: 46cqh;

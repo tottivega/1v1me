@@ -82,14 +82,14 @@ function Lane({
   result: StageProps<ClickSpeedView>['result']
 }) {
   const ahead = clicks >= lead
-  // Height within the frame: the leader rises and the gap below them shows.
-  const height = Math.min(1, lead / 40) * 62 - Math.min(46, (lead - clicks) * 2.4)
+  // Height within the frame, 0 to 1: the leader rises and the gap below them shows.
+  const height = Math.min(1, lead / 40) - Math.min(0.75, (lead - clicks) * 0.04)
   const mood: Mood = result ? moodAfter(result.winnerId, player.id) : ahead ? 'focus' : 'worried'
   return (
     <div className={styles.lane}>
       <div
         className={styles.rocket}
-        style={{ bottom: `${Math.max(0, height)}%` }}
+        style={{ '--height': Math.max(0, height) } as CSSProperties}
         data-lost={!!result && result.winnerId !== player.id && result.winnerId !== null}
       >
         <span className={styles.count}>{clicks}</span>

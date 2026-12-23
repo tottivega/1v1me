@@ -49,13 +49,14 @@
   height: 7%;
 }
 .lanes {
+  --rocket: clamp(140px, 34vh, 320px);
   position: relative;
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  /* The top margin keeps the leader clear of the corner buttons. */
-  width: min(760px, 100%);
+  width: 100%;
   min-height: 0;
+  /* Keeps the leader clear of the corner buttons. */
   margin: 56px auto 0;
 }
 .lane {
@@ -63,11 +64,12 @@
 }
 .rocket {
   position: absolute;
+  bottom: calc(var(--height) * (100% - var(--rocket)));
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: min(48%, 270px);
+  height: var(--rocket);
   transform: translateX(-50%);
   transition:
     bottom 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
@@ -164,19 +166,19 @@
     animation: none;
   }
 }
-/* A phone on its side: the button sits between two full-height lanes. */
-@media (max-height: 480px) {
+/* Wide screens: the button sits between two full-height lanes. */
+@media (min-aspect-ratio: 1) {
   .lanes {
+    --rocket: clamp(150px, 46vh, 420px);
     position: absolute;
-    inset: 0;
-    width: 100%;
-    margin: 0;
+    inset: 0 0 12px;
+    width: min(1180px, 100%);
+    margin: 0 auto;
   }
   .rocket {
     left: 42%;
     flex-direction: row-reverse;
-    gap: 10px;
-    height: 170px;
+    gap: 14px;
   }
   .lane + .lane .rocket {
     left: 58%;
@@ -186,13 +188,16 @@
     flex: none;
     height: 100%;
   }
+  .count {
+    font-size: clamp(38px, 11vh, 92px);
+  }
   .controls {
     height: 100%;
     align-content: end;
-    padding-bottom: 52px;
+    padding-bottom: 54px;
   }
   .button {
-    width: 190px;
-    height: 84px;
+    width: clamp(190px, 24vw, 300px);
+    height: clamp(84px, 16vh, 124px);
   }
 }
