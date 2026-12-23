@@ -52,7 +52,7 @@
 /* ---- Layout: case, two crews, controls ---- */
 .layout {
   --cell: min(160px, (100cqw - 340px) / var(--n), 17cqh);
-  --thief: clamp(76px, 31cqh, 310px);
+  --thief: clamp(76px, 28cqh, 310px);
   --tray: min(10.5cqh, 100px, (50cqw - 100px) / max(var(--n), 5));
   position: relative;
   display: grid;
@@ -375,7 +375,7 @@
   .layout {
     --tray: min((100cqw - 84px) / max(var(--n), 6), 46px, 6.4cqh);
     --cell: min(130px, (100cqw - 90px) / var(--n), 13cqh);
-    --thief: clamp(66px, 15cqh, 170px);
+    --thief: clamp(66px, 13.4cqh, 170px);
     grid-template:
       'exhibit' auto
       'rival' 1fr

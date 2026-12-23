@@ -66,6 +66,8 @@ export const quickmaths: GameRules<State, QuickMathsView> = {
 
   input(ctx, state, playerId, input) {
     if (input.type !== 'answer' || typeof input.value !== 'number') return
+    // The answer names its sum, so one that arrives late cannot spoil the next.
+    if (input.sum !== state.solved[playerId]) return
     const now = ctx.now()
     if (now < state.frozenUntil[playerId]!) return
     const sum = state.sums[state.solved[playerId]!]
@@ -104,7 +106,7 @@ export const quickmaths: GameRules<State, QuickMathsView> = {
       const answer = solve(board.sum)
       const value = ctx.random() < 0.08 ? answer + 1 : answer
       ctx.after(MATHS_PENALTY_MS + 900 + ctx.random() * 1500, () =>
-        ctx.send({ type: 'answer', value }),
+        ctx.send({ type: 'answer', sum: board.solved, value }),
       )
     }
   },

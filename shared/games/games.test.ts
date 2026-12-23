@@ -53,6 +53,7 @@ describe.each(GAME_IDS)('%s between two bots', (id) => {
       const type = types[i % types.length]!
       const fields = {
         value: any(),
+        sum: any(),
         color: any(),
         card: any(),
         gem: any(),
@@ -225,11 +226,13 @@ describe('Quick Maths', () => {
   it('freezes after a miss', () => {
     const game = playGame<QuickMathsView>(quickmaths)
     const value = solve(game.view('a').boards.a!.sum!)
-    game.send('a', 'answer', { value: value + 1 })
-    game.send('a', 'answer', { value })
+    game.send('a', 'answer', { sum: 0, value: value + 1 })
+    game.send('a', 'answer', { sum: 0, value })
     expect(game.view('a').boards.a).toMatchObject({ solved: 0, misses: 1 })
     wait(MATHS_PENALTY_MS)
-    game.send('a', 'answer', { value })
+    game.send('a', 'answer', { sum: 0, value })
+    // The same answer again, as when a message is sent twice.
+    game.send('a', 'answer', { sum: 0, value })
     expect(game.view('a').boards.a).toMatchObject({ solved: 1, misses: 1 })
   })
 

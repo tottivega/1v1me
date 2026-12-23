@@ -1,0 +1,801 @@
+.room {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #ffdf94;
+  container: room / size;
+}
+.defs {
+  position: absolute;
+}
+
+/* Scenery */
+.scenery {
+  position: absolute;
+  inset: 0;
+}
+.panelling {
+  position: absolute;
+  inset: 52% 0 0;
+  border-top: var(--line);
+  background: repeating-linear-gradient(90deg, #f2b65c 0 76px, #dc9a40 76px 80px);
+}
+.panelling::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  border-bottom: var(--line);
+  background: #fff4dc;
+}
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17%;
+  border-top: var(--line);
+  background: repeating-linear-gradient(90deg, #a85c3b 0 156px, #8c472b 156px 160px);
+}
+.window,
+.poster {
+  display: none;
+  position: absolute;
+}
+
+/* Layout: phones first. Board, pupils, keypad within reach of the thumbs. */
+.layout {
+  position: relative;
+  display: grid;
+  grid-template: 'board board' minmax(0, 1fr) 'left right' auto 'pad pad' auto / 1fr 1fr;
+  height: 100%;
+  padding: 10px 12px 14px;
+}
+.board {
+  grid-area: board;
+  align-self: stretch;
+  position: relative;
+  min-height: 0;
+  padding: 10px;
+  border: var(--line);
+  border-radius: 10px;
+  background: #c67b3d;
+  box-shadow: 0 6px 0 var(--ink);
+}
+.slate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 4px;
+  background: #23674f;
+  color: #fff;
+  container: slate / size;
+}
+.smears {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #2f7a5f;
+}
+.tray {
+  position: absolute;
+  right: 9%;
+  bottom: -11px;
+  left: 9%;
+  height: 16px;
+  border: var(--line);
+  border-radius: 5px;
+  background: #e7a45e;
+}
+.tray i,
+.tray b {
+  position: absolute;
+  bottom: 100%;
+  height: 9px;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.tray b {
+  right: 6%;
+  width: 52px;
+  height: 18px;
+  background: linear-gradient(#5b6bd6 0 50%, #f3ead8 50%);
+}
+
+/* The sum */
+.sum {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  font-family: var(--display);
+  font-size: min(15.5cqw, 46cqh);
+  line-height: 1;
+  white-space: nowrap;
+  filter: url('#quickmaths-chalk');
+  animation: chalked 0.16s ease-out;
+}
+.answer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.36em;
+  height: 1.2em;
+  border: 0.05em dashed #ffffffa0;
+  border-radius: 0.16em;
+  color: #ffe05c;
+}
+.sum[data-wrong='true'] {
+  animation: shake 0.34s;
+}
+.sum[data-wrong='true'] .answer {
+  border-color: #ff9db0;
+  color: #ffb3c1;
+}
+.caret {
+  width: 0.09em;
+  height: 0.76em;
+  border-radius: 9px;
+  background: #ffe05c;
+  animation: blink 0.9s steps(1) infinite;
+}
+.cross {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  overflow: visible;
+  fill: none;
+  stroke: #ff5d7a;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: draw 0.22s ease-out;
+}
+.cross path,
+.grade path {
+  vector-effect: none;
+}
+.last {
+  position: absolute;
+  top: 9%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  width: 100%;
+  font-family: var(--display);
+  font-size: clamp(15px, 13cqh, 26px);
+  line-height: 1.2;
+  color: #a9dcc6;
+  animation: filed 0.24s ease-out;
+}
+.tick {
+  width: 1.1em;
+  fill: none;
+  stroke: #ffe05c;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sums {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.sums .sum {
+  font-size: min(8cqw, 40cqh);
+}
+.sums div {
+  display: grid;
+  place-items: center;
+  gap: 4cqh;
+  max-width: 100%;
+}
+.sums b {
+  max-width: 90%;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: clamp(14px, 9cqh, 24px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: #a9dcc6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sums::before {
+  content: '';
+  position: absolute;
+  inset: 12% auto 12% calc(50% - 2px);
+  border-left: 4px dashed #ffffff80;
+}
+
+@container room (max-width: 539px) {
+  .sums {
+    grid-template: 1fr 1fr / 1fr;
+    padding-top: 40px;
+  }
+  .sums::before {
+    inset: calc(50% + 18px) 12% auto;
+    border-top: 4px dashed #ffffff80;
+    border-left: 0;
+  }
+  .sums .sum {
+    font-size: min(15.5cqw, 20cqh);
+  }
+}
+
+/* The report at the end */
+.report {
+  position: relative;
+  display: grid;
+  grid-template: 'final grade' auto 'verdict verdict' auto / auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqh 7cqw;
+  width: 100%;
+  font-family: var(--display);
+  filter: url('#quickmaths-chalk');
+}
+.final {
+  grid-area: final;
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  font-size: min(17cqw, 40cqh);
+  line-height: 1;
+}
+.final i {
+  width: 0.24em;
+  height: 0.09em;
+  border-radius: 9px;
+  background: currentColor;
+}
+.grade {
+  grid-area: grade;
+  height: 48cqh;
+  max-width: 34cqw;
+  overflow: visible;
+  fill: none;
+  stroke: #ffe05c;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.grade path {
+  stroke-dasharray: 1;
+  animation: draw 0.4s 0.2s ease-out both;
+}
+.grade .ring {
+  stroke: #ff8fa3;
+  stroke-width: 7;
+  animation-delay: 0.55s;
+}
+.verdict {
+  grid-area: verdict;
+  max-width: 92cqw;
+  overflow: hidden;
+  font-size: min(8.6cqw, 17cqh);
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.final b {
+  font-weight: 400;
+}
+.final [data-best='true'] {
+  color: #ffe05c;
+}
+/* On a slate this low the sum needs all of it, and fine grain would eat the words. */
+@container slate (max-height: 120px) {
+  .last {
+    display: none;
+  }
+  .sum {
+    align-self: end;
+    margin-bottom: 7cqh;
+    font-size: min(15.5cqw, 60cqh);
+  }
+  .sums .sum {
+    align-self: center;
+    margin: 0;
+    font-size: min(8cqw, 44cqh);
+  }
+  .report {
+    filter: none;
+  }
+  .verdict {
+    font-size: min(8.6cqw, 25cqh);
+  }
+}
+
+/* Pupils */
+.seat {
+  --size: min(36cqw, 21cqh, 210px);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: end;
+  padding-top: 14px;
+}
+.seat[data-place='left'] {
+  grid-area: left;
+}
+.seat[data-place='right'] {
+  grid-area: right;
+}
+.pupil {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  margin-bottom: calc(var(--size) * -0.13);
+}
+.chair {
+  position: absolute;
+  inset: 34% 6% 0;
+  border: var(--line);
+  border-radius: 14px 14px 0 0;
+  background: #e2574c;
+}
+.bounce {
+  position: relative;
+  height: 100%;
+  animation: bounce 0.26s ease-out;
+}
+.block {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation:
+    freeze 0.16s var(--pop),
+    melt 0.2s 0.72s ease-in forwards;
+}
+.hat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 80%;
+}
+/* The frog's eyes sit where others have a forehead. */
+[data-fighter='frog'] .hat {
+  translate: 0 -9%;
+}
+.seat[data-won='true'] .hat {
+  animation:
+    drop 0.4s cubic-bezier(0.5, 0, 0.8, 0.6),
+    hop 0.5s ease-in-out infinite;
+}
+.seat[data-lost='true'] .hat {
+  transform: rotate(-9deg) translateY(2.5%);
+  animation: plop 0.4s 0.2s cubic-bezier(0.5, 0, 0.8, 0.6) backwards;
+}
+.seat[data-lost='true'][data-place='right'] .hat {
+  transform: rotate(9deg) translateY(2.5%);
+  animation-name: plopRight;
+}
+.seat[data-place='right'] .hat {
+  scale: -1 1;
+}
+.desk {
+  position: relative;
+  width: min(calc(var(--size) * 1.5), 100% - 8px);
+}
+.top {
+  position: relative;
+  z-index: 1;
+  height: 14px;
+  margin: 0 -4px;
+  border: var(--line);
+  border-radius: 6px;
+  background: #ffc77d;
+}
+.pencil {
+  position: absolute;
+  right: 12%;
+  bottom: 6px;
+  width: 34px;
+  height: 9px;
+  border: 3px solid var(--ink);
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, #ff8fa3 0 24%, #ffd22e 24%);
+}
+.front {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: clamp(50px, calc(var(--size) * 0.5), 92px);
+  margin-top: -4px;
+  padding: 0 8px;
+  border: var(--line);
+  border-radius: 0 0 8px 8px;
+  background: #e39a4f;
+}
+.count {
+  flex: none;
+  min-width: 1.15em;
+  font-family: var(--display);
+  font-size: clamp(34px, calc(var(--size) * 0.34), 62px);
+  line-height: 1;
+  text-align: center;
+  color: #fff;
+  -webkit-text-stroke: 8px var(--ink);
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+  animation: pop 0.26s var(--pop);
+}
+.stars {
+  --star: clamp(15px, calc(var(--size) * 0.15), 32px);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 1px;
+  max-height: 100%;
+}
+/* A long row of stars shrinks instead of spilling off the desk. */
+.stars[data-many='true'] {
+  --star: clamp(11px, calc(var(--size) * 0.092), 19px);
+}
+.star {
+  width: var(--star);
+  height: var(--star);
+  overflow: visible;
+  animation: stick 0.28s var(--pop);
+}
+.leg {
+  position: absolute;
+  top: 100%;
+  left: 10px;
+  z-index: -1;
+  width: 14px;
+  height: 60px;
+  border: var(--line);
+  border-top: 0;
+  background: #564f80;
+}
+.leg:last-child {
+  right: 10px;
+  left: auto;
+}
+
+/* Keypad */
+.pad {
+  grid-area: pad;
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: clamp(44px, 8.2cqh, 68px);
+  gap: 7px;
+  width: min(100%, 420px);
+  margin-top: 6px;
+  padding: 9px 9px 13px;
+  border: var(--line);
+  border-radius: 20px;
+  background: #5b55d6;
+  box-shadow: 0 6px 0 var(--ink);
+}
+.pad[data-frozen='true'] {
+  animation: shake 0.34s;
+}
+.key {
+  border-radius: 13px;
+  font-family: var(--display);
+  font-size: clamp(26px, 4.6cqh, 38px);
+  line-height: 1;
+  touch-action: none;
+}
+.key span {
+  display: grid;
+  place-items: center;
+  height: calc(100% - 5px);
+  border: var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.key svg {
+  width: 1.1em;
+}
+.key[data-kind='Backspace'] span {
+  background: #ffc2cd;
+}
+.key[data-kind='Enter'] span {
+  background: #a9b4ec;
+  color: #1b134099;
+}
+.key[data-ready='true'] span {
+  background: var(--sun);
+  color: var(--ink);
+}
+.key:active span,
+.key .pressed {
+  animation: press 0.13s ease-out;
+}
+.pad[data-done='true'] .key span {
+  background: #b9bdf0;
+}
+.ice {
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 20px;
+  animation:
+    freeze 0.14s ease-out,
+    melt 0.14s 0.78s ease-in forwards;
+}
+.ice svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ice strong {
+  position: relative;
+  font-family: var(--display);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+}
+.thaw {
+  position: relative;
+  width: 56%;
+  height: 20px;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 99px;
+  background: #fff;
+}
+.thaw i {
+  display: block;
+  height: 100%;
+  background: #2f9fe0;
+  transform-origin: left;
+  animation: thaw 0.9s linear forwards;
+}
+
+/* Tablets and desktops: the keypad sits between the two desks. */
+@container room (min-width: 700px) and (min-height: 470px) {
+  .layout {
+    grid-template: 'board board board' minmax(0, 1fr) 'left pad right' auto / 1fr auto 1fr;
+    padding: 18px 24px 20px;
+  }
+  .board {
+    justify-self: center;
+    width: min(100%, 860px, 100cqw - 300px);
+    padding: 14px;
+  }
+  .seat {
+    --size: min(23cqw, 32cqh, 300px);
+  }
+  .front {
+    padding: 0 14px;
+  }
+  .leg {
+    height: 200px;
+  }
+  .pad {
+    grid-auto-rows: clamp(46px, 9.6cqh, 88px);
+    gap: 9px;
+    width: clamp(260px, 27cqw, 380px);
+    margin-top: 26px;
+  }
+}
+@container room (min-width: 1080px) and (min-height: 560px) {
+  .window,
+  .poster {
+    display: block;
+    top: 13%;
+    height: 27%;
+  }
+  .window {
+    left: max(2.6%, 50cqw - 780px);
+  }
+  .poster {
+    right: max(3.6%, 50cqw - 780px);
+    top: 14%;
+    height: 25%;
+    rotate: 3deg;
+  }
+}
+/* A phone on its side: the keypad takes the right hand. */
+@container room (min-width: 540px) and (max-height: 469px) {
+  .layout {
+    grid-template: 'board board pad' minmax(0, 1fr) 'left right pad' auto / 1fr 1fr auto;
+    column-gap: 14px;
+    padding: 10px 14px 12px;
+  }
+  .layout[data-watching='true'] {
+    padding-inline: 120px;
+  }
+  .board {
+    margin-left: 56px;
+    padding: 7px;
+  }
+  .layout[data-watching='true'] .board {
+    margin-left: 0;
+  }
+  .seat {
+    --size: min(24cqw, 38cqh);
+  }
+  .front {
+    height: 46px;
+  }
+  .count {
+    font-size: 32px;
+  }
+  .pad {
+    align-self: end;
+    grid-auto-rows: clamp(44px, 16cqh, 62px);
+    gap: 5px;
+    width: 250px;
+    margin-top: 58px;
+    padding: 6px 6px 9px;
+  }
+}
+/* Spectators on a phone have no keypad, so the pupils get its room. */
+@container room (max-width: 539px) {
+  .layout[data-watching='true'] {
+    padding-bottom: 40px;
+  }
+  .layout[data-watching='true'] .seat {
+    --size: min(40cqw, 26cqh);
+    padding-top: 34px;
+  }
+  .leg {
+    height: 120px;
+  }
+}
+/* The smallest phones. */
+@container room (max-width: 539px) and (max-height: 560px) {
+  .seat {
+    --size: min(30cqw, 16.5cqh);
+    padding-top: 12px;
+  }
+  .front {
+    height: 40px;
+  }
+  .count {
+    font-size: 30px;
+  }
+  .stars.stars {
+    --star: 12px;
+  }
+  .pad {
+    gap: 5px;
+    padding: 6px 6px 10px;
+  }
+}
+
+@keyframes chalked {
+  from {
+    transform: translateY(0.14em) scale(0.94);
+    opacity: 0.2;
+  }
+}
+@keyframes filed {
+  from {
+    transform: translateY(1.6em) scale(1.5);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-9px);
+  }
+  45% {
+    transform: translateX(8px);
+  }
+  70% {
+    transform: translateX(-5px);
+  }
+}
+@keyframes bounce {
+  40% {
+    transform: translateY(-9%);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(1.5);
+  }
+}
+@keyframes stick {
+  from {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+@keyframes press {
+  from {
+    transform: translateY(5px);
+    background: #ffe99a;
+    box-shadow: 0 0 0 var(--ink);
+  }
+}
+@keyframes freeze {
+  from {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes melt {
+  to {
+    transform: translateY(6%) scaleY(0.9);
+    opacity: 0;
+  }
+}
+@keyframes thaw {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes drop {
+  from {
+    translate: 0 -160%;
+    rotate: 40deg;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-5.5%) rotate(3deg);
+  }
+}
+@keyframes plop {
+  from {
+    transform: translateY(-150%) rotate(-40deg);
+  }
+}
+@keyframes plopRight {
+  from {
+    transform: translateY(-150%) rotate(40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounce,
+  .hat.hat,
+  .count,
+  .star,
+  .sum,
+  .last,
+  .caret,
+  .pad.pad {
+    animation: none;
+  }
+}

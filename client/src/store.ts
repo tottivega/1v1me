@@ -138,7 +138,8 @@ export const useStore = create<Store>((set, get) => {
           player: {
             nickname: getNickname() || 'You',
             fighter: getFighter() ?? undefined,
-            touch: isTouchDevice(),
+            // Asking for a game by name gets that game, keyboard or not.
+            touch: isTouchDevice() && !game,
           },
           game,
           onMessage: (message) => mine === visit && get().receive(message),

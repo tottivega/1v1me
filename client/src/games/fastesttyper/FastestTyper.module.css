@@ -1,0 +1,691 @@
+.room {
+  /* One letter of the page. Paper and machine are all measured in letters. */
+  --ch: min(1.46cqw, 2.5cqh);
+  --row-h: calc(var(--ch) * 3.05);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  outline: 0;
+  background: #35276f;
+  container: room / size;
+}
+.room:focus-visible {
+  box-shadow: none;
+}
+.layout,
+.scenery {
+  --ch: min(1.46cqw, 2.5cqh);
+  --row-h: calc(var(--ch) * 3.05);
+}
+
+/* The newsroom at night */
+.scenery {
+  position: absolute;
+  inset: 0;
+}
+.window {
+  position: absolute;
+  inset: 0 0 26%;
+  overflow: hidden;
+  border-bottom: var(--line);
+  background: #251a5c;
+  box-shadow: 0 14px 0 #6b58b8;
+}
+.window svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: min(70%, 460px);
+}
+.moon {
+  position: absolute;
+  top: 15%;
+  left: 9%;
+  width: clamp(54px, 11cqh, 110px);
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+  background: #f4ecff;
+  box-shadow: inset -12px -8px 0 #cfc2f2;
+}
+.mullion {
+  position: absolute;
+  inset: -4px auto -4px 22%;
+  width: 18px;
+  border: var(--line);
+  background: #6b58b8;
+}
+.mullion:nth-of-type(3) {
+  left: calc(78% - 18px);
+}
+.mullion:nth-of-type(4) {
+  inset: 46% -4px auto;
+  width: auto;
+  height: 18px;
+}
+.beam {
+  position: absolute;
+  inset: 0 0 12%;
+  background: #ffe58a;
+  opacity: 0.17;
+  clip-path: polygon(44% 0, 56% 0, 88% 100%, 12% 100%);
+}
+.lamp {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: clamp(110px, 17cqw, 220px);
+  height: 60px;
+  border: var(--line);
+  border-radius: 99px 99px 10px 10px;
+  background: #1fa08f;
+  transform: translateX(-50%);
+}
+.table {
+  position: absolute;
+  inset: 80% 0 0;
+  border-top: var(--line);
+  background: #a4583d;
+}
+.table::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  border-bottom: var(--line);
+  background: #d98a5e;
+}
+
+/* Layout: phones first */
+.layout {
+  position: relative;
+  display: grid;
+  grid-template: 'machine machine' minmax(0, 1fr) 'left right' auto / 1fr 1fr;
+  height: 100%;
+  padding-bottom: 14px;
+}
+.machine {
+  grid-area: machine;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+}
+
+/* The page */
+.feed {
+  position: relative;
+  flex: 1;
+  width: calc(var(--ch) * 44);
+  min-height: 0;
+  /* Clips at the roller only: the page may rise as high as it likes. */
+  clip-path: inset(-100cqh -20px 0);
+}
+.paper {
+  position: absolute;
+  /* Leaves room for the next line under the current one. */
+  top: calc(100% - var(--row-h) * 3.22);
+  left: 0;
+  width: 100%;
+  height: calc(var(--row-h) * 10);
+  padding: calc(var(--row-h) * 1.1) calc(var(--ch) * 3) 0;
+  border: var(--line);
+  border-radius: 4px;
+  background: #fffdf4;
+  transform: translateY(calc(var(--at) * var(--row-h) * -1));
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+.start {
+  position: absolute;
+  top: calc(var(--row-h) * 0.24);
+  left: calc(var(--ch) * 3);
+  padding: 0.1em 0.8em 0.16em;
+  border-radius: 99px;
+  background: var(--ink);
+  font-family: var(--display);
+  font-size: max(13px, calc(var(--ch) * 1.15));
+  line-height: 1.4;
+  color: #fff;
+}
+.line {
+  display: flex;
+  height: var(--row-h);
+  font-family: 'Courier New', 'Liberation Mono', ui-monospace, monospace;
+  font-size: calc(var(--ch) * 1.72);
+  font-weight: 700;
+  line-height: calc(var(--ch) * 2.1);
+  color: #6f6796;
+}
+.line[data-when='next'] {
+  color: #8f87b3;
+}
+.line span {
+  position: relative;
+  flex: none;
+  width: var(--ch);
+  height: calc(var(--ch) * 2.1);
+  text-align: center;
+}
+.line .typed {
+  color: var(--ink);
+}
+.typed[data-slip='true'] {
+  color: var(--lose-deep);
+  text-decoration: underline;
+}
+.line .next {
+  z-index: 1;
+  color: var(--ink);
+}
+.next::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ch) * -0.16) calc(var(--ch) * -0.24);
+  z-index: -1;
+  border: max(2px, calc(var(--ch) * 0.16)) solid var(--ink);
+  border-radius: calc(var(--ch) * 0.3);
+  background: var(--sun);
+}
+.next[data-space='true']::after {
+  content: '';
+  position: absolute;
+  right: 12%;
+  bottom: 24%;
+  left: 12%;
+  height: 22%;
+  border: max(2px, calc(var(--ch) * 0.13)) solid var(--ink);
+  border-top: 0;
+}
+.next[data-wrong='true'] {
+  animation: shake 0.22s;
+}
+.next[data-wrong='true']::before {
+  animation: flush 0.4s;
+}
+
+/* The rival, on the same page */
+.marker {
+  position: absolute;
+  top: calc(var(--row-h) * (1.1 + var(--row)) + var(--ch) * 2.12);
+  left: calc(var(--ch) * 3);
+  width: 0;
+  height: 0;
+}
+.trail {
+  position: absolute;
+  left: 0;
+  width: calc(var(--ch) * 38);
+  height: max(3px, calc(var(--ch) * 0.26));
+  border-radius: 9px;
+  background: var(--c);
+  transform: scaleX(calc(var(--chars) / 38));
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+.head {
+  position: absolute;
+  top: calc(var(--ch) * -0.55);
+  left: calc(var(--ch) * -0.75);
+  width: calc(var(--ch) * 1.7);
+  height: calc(var(--ch) * 1.7);
+  overflow: hidden;
+  border: max(2px, calc(var(--ch) * 0.16)) solid var(--ink);
+  border-radius: 50%;
+  background: var(--c);
+  transform: translateX(calc(var(--chars) * var(--ch)));
+  transition: transform 0.12s linear;
+}
+.marker[data-second='true'] {
+  z-index: 1;
+}
+
+/* The machine */
+.typewriter {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--ch) * 47);
+}
+.platen {
+  position: relative;
+  z-index: 1;
+  height: calc(var(--ch) * 2.2);
+  border: var(--line);
+  border-radius: 8px;
+  background: #564f80;
+}
+.platen::before {
+  content: '';
+  position: absolute;
+  inset: 14% 0 auto;
+  height: 16%;
+  background: #8b83b8;
+}
+.knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ch) * -1.7);
+  z-index: -1;
+  width: calc(var(--ch) * 1.9);
+  height: calc(var(--ch) * 2.9);
+  border: var(--line);
+  border-radius: 7px;
+  background: #2f2761;
+  translate: 0 -50%;
+}
+.knob:nth-child(2) {
+  right: calc(var(--ch) * -1.7);
+  left: auto;
+}
+.lever {
+  position: absolute;
+  bottom: 40%;
+  left: calc(var(--ch) * -1);
+  width: calc(var(--ch) * 0.9);
+  height: calc(var(--ch) * 4.4);
+  border: var(--line);
+  border-radius: 99px;
+  background: #dfe4f5;
+  transform: rotate(-24deg);
+  transform-origin: 50% 100%;
+}
+.bail {
+  position: absolute;
+  right: 6%;
+  bottom: 100%;
+  left: 6%;
+  height: 7px;
+  margin-bottom: 1px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: #dfe4f5;
+}
+.body {
+  position: relative;
+  margin: -4px auto 0;
+  width: calc(var(--ch) * 44);
+  padding: calc(var(--ch) * 0.7) calc(var(--ch) * 1.4) calc(var(--ch) * 1.1);
+  border: var(--line);
+  border-radius: calc(var(--ch) * 1.2) calc(var(--ch) * 1.2) calc(var(--ch) * 2) calc(var(--ch) * 2);
+  background: #1fb5a0;
+  box-shadow:
+    inset 0 calc(var(--ch) * -0.6) 0 #128574,
+    0 8px 0 var(--ink);
+}
+.plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--ch) * 0.8);
+  margin-bottom: calc(var(--ch) * 0.6);
+  font-family: var(--display);
+  font-size: calc(var(--ch) * 1.2);
+  line-height: 1;
+  color: #0b5b50;
+}
+.plate i {
+  width: calc(var(--ch) * 12);
+  height: 4px;
+  border-radius: 9px;
+  background: #128574;
+}
+.keys {
+  display: grid;
+  gap: calc(var(--ch) * 0.34);
+  padding: calc(var(--ch) * 0.6) 0 calc(var(--ch) * 0.8);
+  border: var(--line);
+  border-radius: calc(var(--ch) * 1.1);
+  background: #2f2761;
+}
+.keys div {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--ch) * 1.1);
+}
+.key,
+.bar {
+  width: calc(var(--ch) * 2.55);
+  height: calc(var(--ch) * 2.55);
+}
+.bar {
+  width: calc(var(--ch) * 19);
+  height: calc(var(--ch) * 1.7);
+}
+.key b,
+.bar b {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: max(2px, calc(var(--ch) * 0.17)) solid var(--ink);
+  border-radius: 99px;
+  background: #fff4dc;
+  box-shadow: 0 calc(var(--ch) * 0.26) 0 #8b83b8;
+  font-family: var(--display);
+  font-size: calc(var(--ch) * 1.35);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+[data-target='true'] b {
+  background: var(--sun);
+}
+.struck {
+  animation: strike 0.14s ease-out;
+}
+.jammed {
+  animation: jam 0.32s ease-out;
+}
+
+/* Notes stuck on the machine */
+.note {
+  position: absolute;
+  bottom: calc(var(--ch) * 4);
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 88%;
+  padding: 14px 22px 16px;
+  border: var(--line);
+  border-radius: 4px;
+  background: var(--sun);
+  box-shadow: 0 6px 0 var(--ink);
+  font-weight: 500;
+  text-align: center;
+  transform: rotate(-2deg);
+  animation: stick 0.22s var(--pop);
+}
+.note strong {
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* The reporters */
+.reporter {
+  --size: min(34cqw, 21cqh);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+  margin-top: 40px;
+}
+.reporter[data-place='left'] {
+  grid-area: left;
+}
+.reporter[data-place='right'] {
+  grid-area: right;
+}
+.portrait {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+.hat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 80%;
+}
+/* The frog's eyes sit where others have a forehead. */
+.hat[data-fighter='frog'] {
+  translate: 0 -12%;
+}
+.reporter[data-place='right'] .hat {
+  scale: -1 1;
+}
+.reporter[data-mood='happy'] .hat,
+.photo .hat {
+  animation: hop 0.5s ease-in-out infinite;
+}
+.reporter[data-mood='hurt'] .hat {
+  transform: rotate(-9deg) translateY(2.5%);
+}
+.crumple {
+  position: absolute;
+  top: -34%;
+  left: 40%;
+  width: 34%;
+  animation: bonk 0.6s 0.35s ease-in both;
+}
+.sheets {
+  display: flex;
+  gap: calc(var(--size) * 0.04);
+  padding: calc(var(--size) * 0.045);
+  margin-top: -4px;
+  border: var(--line);
+  border-radius: 10px;
+  background: var(--ink-soft);
+}
+.sheets i {
+  position: relative;
+  width: calc(var(--size) * 0.145);
+  height: calc(var(--size) * 0.19);
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  background: #fffdf4;
+}
+.sheets b {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  transition: transform 0.12s linear;
+}
+.sheets i[data-done='true'] {
+  animation: pop 0.3s var(--pop);
+}
+
+/* The front page */
+.extra {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  pointer-events: none;
+}
+.front {
+  --w: min(88cqw, 100cqh, 700px);
+  width: var(--w);
+  padding: calc(var(--w) * 0.035) calc(var(--w) * 0.045) calc(var(--w) * 0.03);
+  border: var(--line);
+  background: #fffdf4;
+  box-shadow:
+    8px 8px 0 -4px #e5dcc4,
+    8px 8px 0 var(--ink);
+  text-align: center;
+  transform: rotate(-3deg);
+  animation: press 0.55s cubic-bezier(0.2, 0.7, 0.3, 1.1);
+}
+.masthead {
+  padding-bottom: calc(var(--w) * 0.012);
+  border-bottom: var(--line);
+  font-family: var(--display);
+  font-size: calc(var(--w) * 0.05);
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.headline {
+  padding: calc(var(--w) * 0.02) 0;
+  font-family: var(--display);
+  font-size: calc(var(--w) * 0.088);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.story {
+  display: grid;
+  grid-template-columns: 1fr 2.1fr 1fr;
+  gap: calc(var(--w) * 0.03);
+}
+.photo {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: calc(var(--w) * 0.36);
+  overflow: hidden;
+  border: var(--line);
+}
+.photo > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.photo > div {
+  position: relative;
+  width: calc(var(--w) * 0.29);
+  height: calc(var(--w) * 0.29);
+}
+.columns {
+  display: grid;
+  align-content: space-between;
+}
+.columns i {
+  height: calc(var(--w) * 0.014);
+  background: #c9c0dc;
+}
+.columns i:nth-child(4n) {
+  width: 62%;
+}
+.caption {
+  padding-top: calc(var(--w) * 0.018);
+  font-size: max(13px, calc(var(--w) * 0.03));
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+/* Phones, in case someone opens practice there */
+@container room (max-width: 699px) or (orientation: portrait) {
+  .layout {
+    --ch: 2.14cqw;
+  }
+  .beam {
+    clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  }
+  .moon {
+    left: 5%;
+    width: 52px;
+  }
+  .window {
+    bottom: 44%;
+  }
+  .table {
+    top: 60%;
+  }
+  .head {
+    top: calc(var(--ch) * -1);
+    left: calc(var(--ch) * -1.2);
+    width: calc(var(--ch) * 2.6);
+    height: calc(var(--ch) * 2.6);
+  }
+}
+/* Desktops: a reporter at each end of the desk */
+@container room (min-width: 700px) and (orientation: landscape) {
+  .layout {
+    grid-template: 'left machine right' minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-bottom: 26px;
+  }
+  .reporter {
+    --size: min(16cqw, 33cqh, 280px);
+    align-self: end;
+    margin: 0 0 2cqh;
+  }
+  .reporter[data-place='left'] {
+    margin-right: calc(var(--ch) * -1);
+  }
+  .reporter[data-place='right'] {
+    margin-left: calc(var(--ch) * -1);
+  }
+}
+@container room (min-width: 700px) and (max-height: 469px) {
+  .layout {
+    padding-bottom: 14px;
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-16%);
+  }
+  75% {
+    transform: translateX(16%);
+  }
+}
+@keyframes flush {
+  from {
+    background: #ff6c82;
+  }
+}
+@keyframes strike {
+  from {
+    transform: translateY(14%);
+    background: #c8f5dd;
+    box-shadow: none;
+  }
+}
+@keyframes jam {
+  0%,
+  50% {
+    transform: translateY(8%);
+    background: #ff6c82;
+  }
+}
+@keyframes stick {
+  from {
+    transform: rotate(6deg) scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(1.7);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-5.5%) rotate(3deg);
+  }
+}
+@keyframes bonk {
+  0% {
+    transform: translate(80%, -260%) rotate(180deg);
+  }
+  45% {
+    transform: none;
+  }
+  70% {
+    transform: translate(-40%, -50%) rotate(-80deg);
+  }
+  100% {
+    transform: translate(-70%, 10%) rotate(-120deg);
+  }
+}
+@keyframes press {
+  from {
+    transform: rotate(-740deg) scale(0.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .front,
+  .hat.hat,
+  .crumple,
+  .note,
+  .struck,
+  .next.next,
+  .sheets i {
+    animation: none;
+  }
+  .paper {
+    transition: none;
+  }
+}
