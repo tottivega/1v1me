@@ -36,13 +36,24 @@ function RoomRoute() {
   const roomId = parseRoomCode(useParams().roomId ?? '')
   // Someone who opens an invite needs a name first. A returning player does not.
   const [named, setNamed] = useState(() => getNickname() !== '' || getSeat(roomId) !== null)
+  if (!roomId) return <BadCode />
   if (!named) return <JoinRoom roomId={roomId} onReady={() => setNamed(true)} />
   return <Seat key={roomId} start={() => useStore.getState().enter(roomId)} />
 }
 
 function WatchRoute() {
   const roomId = parseRoomCode(useParams().roomId ?? '')
+  if (!roomId) return <BadCode />
   return <Seat key={roomId} start={() => useStore.getState().watch(roomId)} />
+}
+
+function BadCode() {
+  return (
+    <Notice title="That is not a room code">
+      <p>Codes look like WOLF-427. Check the one you were given.</p>
+      <Link to="/">Go to the start page</Link>
+    </Notice>
+  )
 }
 
 function PracticeRoute() {

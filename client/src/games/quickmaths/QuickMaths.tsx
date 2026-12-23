@@ -134,7 +134,11 @@ export default function QuickMaths({
                 {desks.map(({ player, board }) => (
                   <div key={player.id}>
                     <b>{player.nickname}</b>
-                    <Sum key={board.solved} text={board.sum} answer="?" />
+                    {board.sum ? (
+                      <Sum key={board.solved} text={board.sum} answer="?" />
+                    ) : (
+                      <p className={styles.ahead}>Ahead</p>
+                    )}
                   </div>
                 ))}
               </div>

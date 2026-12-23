@@ -154,6 +154,11 @@
   width: 100%;
   height: 100%;
 }
+.ahead {
+  font-family: var(--display);
+  font-size: min(6cqw, 26cqh);
+  color: var(--ink-soft);
+}
 .pair::before {
   content: '';
   position: absolute;

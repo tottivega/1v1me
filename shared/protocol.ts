@@ -20,6 +20,8 @@ export interface RoomConfig {
   draft: 'off' | 'ban' | 'pick'
   /** Games each player bans or picks when the draft is on. */
   draftCount: 1 | 2 | 3
+  /** Listed for anyone looking for a rival. Otherwise only the link leads here. */
+  open: boolean
 }
 
 export interface PlayerView {
@@ -55,9 +57,12 @@ export interface MatchView {
   history: RoundRecord[]
   /** Players who tapped "next round". */
   nextVotes: string[]
+  /** null until the match ends, and after one that ended level. */
   winnerId: string | null
   /** Why the match ended. null while it is still going. */
   ending: 'completed' | 'forfeit' | null
+  /** No more rounds will be played. */
+  decided: boolean
 }
 
 /** A countdown, sent as time left so client and server clocks never have to agree. */
@@ -111,6 +116,9 @@ export type ClientMessage =
   | { type: 'leave' }
   | { type: 'ping' }
 
+/** What a room can be called. Checked on both sides, so a typo never leaves the page. */
+export const ROOM_ID = /^[A-Z0-9-]{3,16}$/
+
 export type ErrorCode =
   | 'bad_message'
   | 'room_full'
@@ -119,6 +127,7 @@ export type ErrorCode =
   | 'too_many_spectators'
   | 'rate_limited'
   | 'seat_moved'
+  | 'server_full'
 
 export type ServerMessage =
   | { type: 'welcome'; roomId: string; playerId: string; token: string }
@@ -134,7 +143,6 @@ export type ServerMessage =
     }
   | { type: 'emote'; from: string; playerId: string | null; emote: Emote }
   | { type: 'error'; code: ErrorCode; message: string }
-  | { type: 'restarting' }
   | { type: 'pong' }
 
 /** A room with a free seat, as listed by `GET /api/rooms`. */

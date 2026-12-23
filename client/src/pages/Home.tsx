@@ -172,9 +172,13 @@ function Past() {
       <ul>
         {matches.map((match) => (
           <li key={match.date}>
-            <Fighter id={match.fighter} side="orange" mood={match.won ? 'hurt' : 'happy'} />
+            <Fighter
+              id={match.fighter}
+              side="orange"
+              mood={match.won === null ? 'focus' : match.won ? 'hurt' : 'happy'}
+            />
             <span>
-              {match.won ? 'Beat' : 'Lost to'} {match.rival}
+              {match.won === null ? 'Drew with' : match.won ? 'Beat' : 'Lost to'} {match.rival}
             </span>
             <strong>
               {match.myScore} to {match.rivalScore}

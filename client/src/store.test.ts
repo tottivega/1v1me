@@ -32,6 +32,7 @@ const room = (patch: Partial<RoomView> = {}): RoomView => ({
     nextVotes: [],
     winnerId: 'ann',
     ending: 'completed',
+    decided: true,
   },
   clock: null,
   waitingFor: null,

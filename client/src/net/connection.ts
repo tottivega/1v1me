@@ -3,7 +3,7 @@ import type { ClientMessage, ServerMessage } from '@shared/protocol'
 /** Anything a match can be played through: a socket, or practice in this tab. */
 export interface Connection {
   send(message: ClientMessage): void
-  /** Call when nothing is happening: a good moment to replace an ageing socket. */
+  /** Replaces an ageing socket, if this is a quiet moment. */
   refresh?(): void
   close(): void
 }
@@ -13,13 +13,18 @@ interface SocketOptions {
   hello: () => ClientMessage
   onMessage: (message: ServerMessage) => void
   onStatus: (status: 'online' | 'offline') => void
+  /** Whether swapping sockets right now would go unnoticed. */
+  isQuiet?: () => boolean
 }
 
 const KEEPALIVE_MS = 25_000
-const SILENCE_MS = 60_000
+/** Browsers run timers in hidden tabs once a minute, so allow for more than that. */
+const SILENCE_MS = 100_000
 const MAX_DELAY_MS = 5000
 /** Serverless hosts cut a socket after five minutes. Better to choose the moment ourselves. */
 const RENEW_AFTER_MS = 150_000
+/** A replacement that has not taken the seat by now never will. */
+const RENEW_TIMEOUT_MS = 10_000
 
 function socketUrl(): string {
   const configured = import.meta.env.VITE_WS_URL as string | undefined
@@ -32,7 +37,12 @@ function socketUrl(): string {
  * A socket that puts itself back together. Reconnecting says hello again with
  * the seat token, and the server answers with the whole current state.
  */
-export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Connection {
+export function openSocket({
+  hello,
+  onMessage,
+  onStatus,
+  isQuiet = () => true,
+}: SocketOptions): Connection {
   let socket: WebSocket
   let attempts = 0
   let closed = false
@@ -74,16 +84,31 @@ export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Conne
   const renew = () => {
     const next = new WebSocket(socketUrl())
     replacement = next
+    const giveUp = () => {
+      clearTimeout(timeout)
+      if (replacement === next) replacement = null
+      hangUp(next)
+    }
+    const timeout = setTimeout(giveUp, RENEW_TIMEOUT_MS)
     next.onopen = () => next.send(JSON.stringify(hello()))
-    next.onerror = () => (replacement = null)
+    next.onclose = giveUp
     next.onmessage = (event) => {
+      const { type } = JSON.parse(String(event.data)) as ServerMessage
+      // Refused, as when the stands are full. The old socket still works, so keep it.
+      if (type === 'error') return giveUp()
+      if (type !== 'welcome' && type !== 'watching') return
       const old = socket
+      clearTimeout(timeout)
       replacement = null
-      if (closed) return next.close()
       listen(next)
       next.onmessage?.(event)
       old.close()
     }
+  }
+
+  const refresh = () => {
+    const old = performance.now() - openedAt > RENEW_AFTER_MS
+    if (old && !replacement && isQuiet() && socket.readyState === WebSocket.OPEN) renew()
   }
 
   const keepalive = setInterval(() => {
@@ -91,6 +116,8 @@ export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Conne
     // A phone that slept can hold a dead socket that still claims to be open.
     if (performance.now() - heardAt > SILENCE_MS) return socket.close()
     socket.send('{"type":"ping"}')
+    // A lobby can sit in silence for minutes, with no message to prompt this.
+    refresh()
   }, KEEPALIVE_MS)
 
   const wake = () => {
@@ -108,19 +135,22 @@ export function openSocket({ hello, onMessage, onStatus }: SocketOptions): Conne
     send(message) {
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message))
     },
-    refresh() {
-      const old = performance.now() - openedAt > RENEW_AFTER_MS
-      if (old && !replacement && socket.readyState === WebSocket.OPEN) renew()
-    },
+    refresh,
     close() {
       closed = true
       clearTimeout(retry)
       clearInterval(keepalive)
       document.removeEventListener('visibilitychange', wake)
       window.removeEventListener('online', wake)
-      // Closing mid-handshake logs a console error, so let it open first.
-      if (socket.readyState === WebSocket.CONNECTING) socket.onopen = () => socket.close()
-      else socket.close()
+      hangUp(socket)
+      if (replacement) hangUp(replacement)
     },
   }
+}
+
+/** Closing mid-handshake logs a console error, so let it open first. */
+function hangUp(socket: WebSocket): void {
+  socket.onmessage = socket.onclose = null
+  if (socket.readyState === WebSocket.CONNECTING) socket.onopen = () => socket.close()
+  else socket.close()
 }

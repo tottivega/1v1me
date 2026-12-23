@@ -1,4 +1,4 @@
-import type { ClientMessage } from '@shared/protocol'
+import { ROOM_ID, type ClientMessage } from '@shared/protocol'
 
 const TYPES: ReadonlySet<string> = new Set<ClientMessage['type']>([
   'join',
@@ -14,8 +14,6 @@ const TYPES: ReadonlySet<string> = new Set<ClientMessage['type']>([
   'leave',
   'ping',
 ])
-
-export const ROOM_ID = /^[A-Z0-9-]{3,16}$/
 
 /**
  * Checks the envelope: valid JSON, a known type, a usable room id. The room and

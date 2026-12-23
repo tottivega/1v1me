@@ -17,7 +17,6 @@ export function RoundEnd({ room }: { room: RoomView }) {
   const { winnerId, game } = match.history.at(-1)!
   const [left, right] = corners(room, me)
   const winner = room.players.find((p) => p.id === winnerId)
-  const matchPoint = room.players.some((p) => match.scores[p.id] === match.winsNeeded)
 
   useEffect(() => {
     if (winnerId === null) sfx.draw()
@@ -69,7 +68,7 @@ export function RoundEnd({ room }: { room: RoomView }) {
           </div>
         </div>
       </section>
-      {!matchPoint && (
+      {!match.decided && (
         <div className={styles.next}>
           {me ? (
             <Button

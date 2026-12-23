@@ -236,6 +236,17 @@ function Rules({ room, editable }: { room: RoomView; editable: boolean }) {
           </div>
         </fieldset>
       )}
+      <fieldset disabled={!editable}>
+        <legend>Who can join</legend>
+        <div className={styles.options}>
+          <Option on={!config.open} onClick={() => change({ open: false })}>
+            Only by link
+          </Option>
+          <Option on={config.open} onClick={() => change({ open: true })}>
+            Anyone can join
+          </Option>
+        </div>
+      </fieldset>
       <fieldset disabled={!editable} className={styles.wide}>
         <legend>
           {config.games.length === GAME_IDS.length

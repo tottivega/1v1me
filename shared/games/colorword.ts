@@ -87,10 +87,13 @@ export const colorword: GameRules<State, ColorWordView> = {
   },
 
   view(state, viewer) {
+    // Whoever is ahead sees what the other will get next, so only the player still
+    // has it on screen. A spectator could be the rival in a second tab.
+    const behind = Math.min(...Object.values(state.solved))
     const boards: Record<string, ColorBoard> = {}
     for (const id of Object.keys(state.solved)) {
       const solved = state.solved[id]!
-      const visible = viewer === null || viewer === id
+      const visible = viewer === null ? solved === behind : viewer === id
       boards[id] = {
         card: visible ? (state.cards[solved] ?? null) : null,
         solved,

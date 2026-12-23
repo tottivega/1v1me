@@ -154,7 +154,10 @@ describe('match', () => {
       expect(Object.values(room.view().match!.scores)).toEqual([0, 0])
       vi.advanceTimersByTime(TIMING.roundEndMs + TIMING.introMs)
     }
-    expect(room.view()).toMatchObject({ phase: 'match_end', match: { ending: 'completed' } })
+    expect(room.view()).toMatchObject({
+      phase: 'match_end',
+      match: { ending: 'completed', winnerId: null },
+    })
   })
 
   it('ignores input meant for an earlier round', () => {
@@ -240,6 +243,58 @@ describe('dropping out', () => {
     const { room, ann, bob } = playing()
     room.leave(bob.id)
     expect(room.view().match).toMatchObject({ winnerId: ann.id, ending: 'forfeit' })
+  })
+
+  it('does not undo a match that was already won', () => {
+    for (const exit of ['leave', 'drop', 'leave early'] as const) {
+      const { room, ann, bob, click, winRound } = playing()
+      winRound(ann.id)
+      vi.advanceTimersByTime(TIMING.roundEndMs + TIMING.introMs)
+      if (exit === 'leave early') {
+        // Decided, but its ending is still on screen.
+        click(ann.id)
+        vi.advanceTimersByTime(10_100)
+        expect(room.view().phase).toBe('playing')
+      } else winRound(ann.id)
+      if (exit === 'drop') {
+        room.disconnect(ann.id)
+        vi.advanceTimersByTime(TIMING.reconnectMs)
+      } else room.leave(ann.id)
+      expect(room.view().match).toMatchObject({
+        winnerId: ann.id,
+        ending: 'completed',
+        scores: { [ann.id]: 2, [bob.id]: 0 },
+      })
+    }
+  })
+
+  it('runs out of patience with someone who keeps doing it', () => {
+    const { room, ann, bob, join } = playing()
+    let drops = 0
+    while (room.view().phase !== 'match_end') {
+      expect(++drops).toBeLessThan(10)
+      room.disconnect(bob.id)
+      vi.advanceTimersByTime(TIMING.reconnectMs - 1000)
+      if (room.view().phase !== 'match_end') join('Bob', { token: bob.token })
+    }
+    expect(drops).toBe(5)
+    expect(room.view().match).toMatchObject({ winnerId: ann.id, ending: 'forfeit' })
+  })
+
+  it('stays paused when the draft is settled while someone is away', () => {
+    const { room, join } = setup()
+    const ann = join('Ann')
+    const bob = join('Bob')
+    room.handle(ann.id, { type: 'config', config: { ...DEFAULT_CONFIG, draft: 'ban' } })
+    for (const { id } of [ann, bob]) room.handle(id, { type: 'ready', ready: true })
+    room.handle(ann.id, { type: 'draft', games: ['kaboom'] })
+    room.disconnect(ann.id)
+    room.handle(bob.id, { type: 'draft', games: ['penalty'] })
+    vi.advanceTimersByTime(TIMING.introMs * 2)
+    expect(room.view().phase).toBe('intro')
+    join('Ann', { token: ann.token })
+    vi.advanceTimersByTime(TIMING.introMs)
+    expect(room.view().phase).toBe('playing')
   })
 
   it('waits for the second player when both drop', () => {

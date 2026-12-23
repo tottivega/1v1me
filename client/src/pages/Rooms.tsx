@@ -45,7 +45,10 @@ export function Rooms() {
       ) : rooms === null ? (
         <p role="status">Looking for rooms</p>
       ) : rooms.length === 0 ? (
-        <p role="status">Nobody is waiting right now. Start a room and you will show up here.</p>
+        <p role="status">
+          Nobody is waiting right now. Start a room, choose “Anyone can join”, and you will show up
+          here.
+        </p>
       ) : (
         <ul>
           {rooms.map((room) => (

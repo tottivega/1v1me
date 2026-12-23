@@ -45,6 +45,7 @@ describe.skipIf(!redisUrl)('two servers over Redis', () => {
     const ann = await open(apps[0]!)
     ann.send({ type: 'join', roomId, nickname: 'Ann' })
     await ann.until((room) => room.players.length === 1)
+    ann.send({ type: 'config', config: { ...DEFAULT_CONFIG, open: true } })
     await new Promise((resolve) => setTimeout(resolve, 400))
     expect((await apps[1]!.hub.openRooms()).map((room) => room.roomId)).toContain(roomId)
 
@@ -62,6 +63,7 @@ describe.skipIf(!redisUrl)('two servers over Redis', () => {
     const token = ann.token()
     ann.socket.terminate()
     await bob.until((room) => room.waitingFor !== null)
+    await new Promise((resolve) => setTimeout(resolve, 2000))
     const again = await open(apps[1]!)
     again.send({ type: 'join', roomId, nickname: 'Ann', token })
     await bob.until((room) => room.waitingFor === null && room.phase === 'playing')

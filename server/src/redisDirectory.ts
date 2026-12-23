@@ -15,19 +15,21 @@ const roomKey = (roomId: string) => `${PREFIX}:room:${roomId}`
 const openKey = (roomId: string) => `${PREFIX}:open:${roomId}`
 const channel = (instanceId: string) => `${PREFIX}:to:${instanceId}`
 
-const RENEW_IF_MINE = `
-if redis.call('get', KEYS[1]) == ARGV[1] then
-  return redis.call('pexpire', KEYS[1], ARGV[2])
-end
-return 0`
-const DELETE_IF_MINE = `
-if redis.call('get', KEYS[1]) == ARGV[1] then
-  return redis.call('del', KEYS[1])
-end
-return 0`
+/** Runs `body` only while KEYS[1], the claim, belongs to ARGV[1]. */
+const ifMine = (body: string) => `
+if redis.call('get', KEYS[1]) ~= ARGV[1] then return 0 end
+${body}
+return 1`
+const RENEW = ifMine(`
+redis.call('pexpire', KEYS[1], ARGV[2])
+redis.call('expire', KEYS[2], ARGV[3])`)
+const SAVE = ifMine(`redis.call('set', KEYS[2], ARGV[2], 'EX', ARGV[3])`)
+/** Every key given, the claim among them. */
+const DELETE = ifMine(`redis.call('del', unpack(KEYS))`)
 
 export class RedisDirectory implements Directory {
   readonly instanceId = randomUUID()
+  readonly shared = true
 
   private constructor(
     private readonly client: RedisClientType,
@@ -59,23 +61,21 @@ export class RedisDirectory implements Directory {
   }
 
   async renew(roomId: string): Promise<boolean> {
-    const renewed = await this.client.eval(RENEW_IF_MINE, {
-      keys: [hostKey(roomId)],
-      arguments: [this.instanceId, String(CLAIM_MS)],
+    const renewed = await this.client.eval(RENEW, {
+      keys: [hostKey(roomId), roomKey(roomId)],
+      arguments: [this.instanceId, String(CLAIM_MS), String(SNAPSHOT_SECONDS)],
     })
     return renewed === 1
   }
 
   async release(roomId: string): Promise<void> {
-    await this.client.eval(DELETE_IF_MINE, {
-      keys: [hostKey(roomId)],
-      arguments: [this.instanceId],
-    })
+    await this.client.eval(DELETE, { keys: [hostKey(roomId)], arguments: [this.instanceId] })
   }
 
   async save(snapshot: RoomSnapshot): Promise<void> {
-    await this.client.set(roomKey(snapshot.roomId), JSON.stringify(snapshot), {
-      expiration: { type: 'EX', value: SNAPSHOT_SECONDS },
+    await this.client.eval(SAVE, {
+      keys: [hostKey(snapshot.roomId), roomKey(snapshot.roomId)],
+      arguments: [this.instanceId, JSON.stringify(snapshot), String(SNAPSHOT_SECONDS)],
     })
   }
 
@@ -85,7 +85,10 @@ export class RedisDirectory implements Directory {
   }
 
   async forget(roomId: string): Promise<void> {
-    await this.client.del([roomKey(roomId), openKey(roomId)])
+    await this.client.eval(DELETE, {
+      keys: [hostKey(roomId), roomKey(roomId), openKey(roomId)],
+      arguments: [this.instanceId],
+    })
   }
 
   async list(room: OpenRoom): Promise<void> {

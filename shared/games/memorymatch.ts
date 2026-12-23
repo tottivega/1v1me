@@ -105,7 +105,7 @@ export const memorymatch: GameRules<State, MemoryView> = {
     const open = state.phase === 'reveal'
     const answers: Record<string, number[]> = {}
     for (const [id, gems] of Object.entries(state.answers)) {
-      answers[id] = open || viewer === null || viewer === id ? gems : gems.map(() => -1)
+      answers[id] = open || viewer === id ? gems : gems.map(() => -1)
     }
     return {
       level: state.level,

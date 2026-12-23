@@ -22,6 +22,7 @@ class FakeCloud {
       this.claims.set(roomId, { host: id, until: Date.now() + 12_000 })
     return {
       instanceId: id,
+      shared: true,
       claim: async (roomId) => {
         await tick()
         if (!current(roomId)) claimIt(roomId)
@@ -39,6 +40,7 @@ class FakeCloud {
       },
       save: async (snapshot) => {
         await tick()
+        if (current(snapshot.roomId) !== id) return
         this.snapshots.set(snapshot.roomId, JSON.stringify(snapshot))
       },
       load: async (roomId) => {
@@ -48,6 +50,8 @@ class FakeCloud {
       },
       forget: async (roomId) => {
         await tick()
+        if (current(roomId) !== id) return
+        this.claims.delete(roomId)
         this.snapshots.delete(roomId)
         this.open.delete(roomId)
       },
@@ -137,7 +141,7 @@ describe('players on different instances', () => {
     await startMatch(t)
     const { token, playerId } = t.ann.welcome()
     t.ann.drop()
-    await wait(50)
+    await wait(1600)
     // The room followed the only instance that still has a connection.
     expect(t.hubs.map((hub) => hub.roomCount)).toEqual([0, 1])
     expect(t.bob.room()!.waitingFor?.playerId).toBe(playerId)
@@ -148,6 +152,69 @@ describe('players on different instances', () => {
     expect(again.welcome().playerId).toBe(playerId)
     expect(again.room()).toMatchObject({ phase: 'intro', waitingFor: null, match: { round: 1 } })
     expect(t.bob.errors()).toEqual([])
+  })
+
+  it('find the round untouched after a quick reload', async () => {
+    const t = await twoInstances()
+    await startMatch(t)
+    const { token } = t.ann.welcome()
+    t.ann.drop()
+    await wait(500)
+    const again = connect(t.hubs[0])
+    again.join('Ann', token)
+    await wait(3000)
+    expect(t.hubs.map((hub) => hub.roomCount)).toEqual([1, 0])
+    expect(again.room()).toMatchObject({ phase: 'playing', waitingFor: null })
+  })
+
+  it('keep a decided round when the loser reloads during its ending', async () => {
+    const t = await twoInstances()
+    await startMatch(t)
+    t.bob.send({ type: 'input', round: 1, input: { type: 'click' } })
+    await wait(10_000)
+    expect(t.bob.inbox.findLast((m) => m.type === 'game')).toMatchObject({
+      result: { winnerId: t.bob.welcome().playerId },
+    })
+    t.ann.drop()
+    await wait(1700)
+    expect(t.hubs[1].roomCount).toBe(1)
+    expect(t.bob.room()!.match!.scores[t.bob.welcome().playerId]).toBe(1)
+  })
+
+  it('all find their way back when the host loses its claim and gets it back', async () => {
+    const t = await twoInstances()
+    await startMatch(t)
+    t.cloud.claims.delete('WOLF-1')
+    // Beats on both sides, then the round starts over.
+    await wait(HEARTBEAT_MS * 2 + TIMING.introMs + 500)
+    const bob = t.bob.welcome().playerId
+    t.bob.send({ type: 'input', round: 1, input: { type: 'click' } })
+    await wait(200)
+    expect(t.ann.room()).toMatchObject({ phase: 'playing', waitingFor: null })
+    expect(t.ann.inbox.findLast((m) => m.type === 'game')).toMatchObject({
+      state: { clicks: { [bob]: 1 } },
+    })
+  })
+
+  it('move on when the host player leaves for good', async () => {
+    const t = await twoInstances()
+    t.ann.send({ type: 'leave' })
+    await wait(1700)
+    expect(t.hubs.map((hub) => hub.roomCount)).toEqual([0, 1])
+    expect(t.bob.room()!.players.map((p) => p.nickname)).toEqual(['Bob'])
+  })
+
+  it('can pick up a room everyone had left', async () => {
+    const t = await twoInstances()
+    const { token, playerId } = t.ann.welcome()
+    t.ann.drop()
+    t.bob.drop()
+    await wait(100)
+    expect(t.hubs.map((hub) => hub.roomCount)).toEqual([0, 0])
+    const again = connect(t.hubs[1])
+    again.join('Ann', token)
+    await wait(50)
+    expect(again.welcome().playerId).toBe(playerId)
   })
 
   it('recover when the hosting instance dies without a word', async () => {
@@ -226,10 +293,51 @@ describe('one instance', () => {
     const ann = connect(hub)
     ann.join('Ann')
     await wait(300)
+    // Invites are private until the host says otherwise.
+    expect(await hub.openRooms()).toEqual([])
+    ann.send({ type: 'config', config: { ...DEFAULT_CONFIG, open: true } })
+    await wait(2000)
     expect(await hub.openRooms()).toMatchObject([{ roomId: 'WOLF-1', host: 'Ann' }])
     connect(hub).join('Bob')
-    await wait(300)
+    await wait(2000)
     expect(await hub.openRooms()).toEqual([])
+  })
+
+  it('closes the room a browser moves on from', async () => {
+    const hub = await setup()
+    const ann = connect(hub)
+    for (let i = 0; i < 50; i++) ann.send({ type: 'join', roomId: `R-${i}`, nickname: 'Ann' })
+    await wait(1000)
+    expect(hub.roomCount).toBe(1)
+  })
+
+  it('keeps its claim when a spectator asks just before the first player', async () => {
+    const cloud = new FakeCloud()
+    const hub = new Hub(cloud.instance('one'))
+    for (const first of ['watch', 'join'] as const) {
+      const [sam, ann] = [connect(hub), connect(hub)]
+      const watch = () => sam.send({ type: 'watch', roomId: `ROOM-${first.toUpperCase()}` })
+      if (first === 'watch') watch()
+      ann.send({ type: 'join', roomId: `ROOM-${first.toUpperCase()}`, nickname: 'Ann' })
+      if (first === 'join') watch()
+      await wait(100)
+    }
+    expect(hub.roomCount).toBe(2)
+    expect([...cloud.claims.values()].map((claim) => claim.host)).toEqual(['one', 'one'])
+  })
+
+  it('does not take back a seat that moved to another tab', async () => {
+    const hub = await setup()
+    const first = connect(hub)
+    first.join('Ann')
+    await wait(20)
+    const second = connect(hub)
+    second.join('Ann', first.welcome().token)
+    await wait(20)
+    first.send({ type: 'leave' })
+    await wait(20)
+    expect(second.room()!.players).toMatchObject([{ nickname: 'Ann', connected: true }])
+    expect(second.errors()).toEqual([])
   })
 
   it('ignores messages from someone who is not in a room', async () => {

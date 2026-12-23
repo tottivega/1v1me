@@ -89,9 +89,9 @@ export const reactiontest: GameRules<State, ReactionView> = {
 
   view(state, viewer) {
     const times =
-      state.phase === 'done' || viewer === null
+      state.phase === 'done'
         ? state.times
-        : viewer in state.times
+        : viewer !== null && viewer in state.times
           ? { [viewer]: state.times[viewer]! }
           : {}
     return { phase: state.phase, times, early: state.early, winnerId: state.winnerId }

@@ -1,3 +1,5 @@
+import { ROOM_ID } from '@shared/protocol'
+
 const WORDS = [
   'WOLF',
   'FROG',
@@ -31,13 +33,14 @@ export function newRoomCode(): string {
   return `${word}-${100 + Math.floor(Math.random() * 900)}`
 }
 
-/** Accepts "wolf 42", " WOLF-42 " or a whole pasted invite link. */
+/** Accepts "wolf 42", " WOLF-42 " or a whole pasted invite link. '' if it cannot be a code. */
 export function parseRoomCode(raw: string): string {
   const code = raw.includes('/') ? (raw.split('/room/')[1] ?? '').split(/[/?#]/)[0]! : raw
-  return code
+  const clean = code
     .trim()
     .toUpperCase()
     .replace(/\s+/g, '-')
     .replace(/[^A-Z0-9-]/g, '')
     .slice(0, 16)
+  return ROOM_ID.test(clean) ? clean : ''
 }

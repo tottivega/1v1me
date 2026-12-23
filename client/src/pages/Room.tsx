@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import type { ErrorCode } from '@shared/protocol'
 import { newRoomCode } from '../lib/roomCode'
 import { MatchEnd } from '../match/MatchEnd'
 import { MatchView } from '../match/MatchView'
-import { useStore } from '../store'
+import { useStore, type Failure } from '../store'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Draft } from './Draft'
 import { Lobby } from './Lobby'
 import { Notice } from './Notice'
 
-const FAILURES: Partial<Record<ErrorCode, [title: string, body: string]>> = {
+const FAILURES: Partial<Record<Failure, [title: string, body: string]>> = {
   room_full: ['This room already has two players', 'You can watch them, or start your own room.'],
   room_not_found: [
     'This room is not open',
@@ -22,6 +21,8 @@ const FAILURES: Partial<Record<ErrorCode, [title: string, body: string]>> = {
     'Nothing happened here for a while. Start a new one to keep playing.',
   ],
   too_many_spectators: ['The stands are full', 'Try again when someone leaves.'],
+  server_full: ['Every room is taken', 'Try again in a few minutes. Practice still works.'],
+  practice_unavailable: ['Practice did not load', 'Check your connection and try again.'],
   seat_moved: [
     'You are playing in another tab',
     'Your seat moved there. You can bring it back to this one.',
@@ -46,12 +47,17 @@ export function Room({ onLeave, onRetry }: { onLeave: () => void; onRetry: () =>
             Play here
           </Button>
         )}
+        {failure === 'practice_unavailable' && (
+          <Button look="primary" onClick={() => window.location.reload()}>
+            Try again
+          </Button>
+        )}
         {failure === 'room_full' && (
           <Button look="primary" onClick={() => void navigate(`/watch/${roomId}`)}>
             Watch the match
           </Button>
         )}
-        {failure !== 'seat_moved' && (
+        {failure !== 'seat_moved' && failure !== 'practice_unavailable' && (
           <Button onClick={() => void navigate(`/room/${newRoomCode()}`)}>Start a new room</Button>
         )}
         <Button onClick={onLeave}>Start page</Button>
@@ -89,7 +95,7 @@ export function Room({ onLeave, onRetry }: { onLeave: () => void; onRetry: () =>
       ) : (
         <MatchView room={room} onLeave={leave} />
       )}
-      {leaving && (
+      {leaving && askFirst && (
         <Dialog title="Leave the match?" onClose={() => setLeaving(false)}>
           <p>Your rival wins if you leave now.</p>
           <Button onClick={() => setLeaving(false)}>Keep playing</Button>

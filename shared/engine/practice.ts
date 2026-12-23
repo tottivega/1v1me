@@ -30,10 +30,12 @@ export class Practice {
       onClose: () => {},
       send: (memberId, message) => {
         // Delivered on a later tick, like a real connection: nobody should be
-        // called back while they are still in the middle of sending.
+        // called back while they are still in the middle of sending. Copied for the
+        // same reason: the screen must not see the engine's own objects change.
+        const copy = structuredClone(message)
         queueMicrotask(() => {
-          if (memberId === this.botId) this.bot.receive(message)
-          else options.onMessage(message)
+          if (memberId === this.botId) this.bot.receive(copy)
+          else options.onMessage(copy)
         })
       },
     })

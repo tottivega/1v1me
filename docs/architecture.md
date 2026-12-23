@@ -41,6 +41,7 @@ Countdowns travel as time remaining. Client and server clocks never have to agre
 
 - Clients send intentions. Rules validate them and decide.
 - `view(state, viewer)` decides what a browser receives. Secrets are left out, not hidden with CSS.
+  Spectators get no more than the players do: one could be a rival's second tab.
 - Joining returns a private token, and only the token reclaims a seat. Player ids are public.
 - Reaction times are measured in the browser, since a duel should not be won by the better
   connection. The server knows when it sent the signal and rejects claims that cannot be true.
@@ -49,7 +50,9 @@ Countdowns travel as time remaining. Client and server clocks never have to agre
 
 Every timer goes through the room's `Scheduler`. When a player disconnects it pauses, and the round
 freezes with its clock. They have 20 seconds to return to the same seat before the match is forfeit.
-The client reconnects by itself, and a reload counts as a reconnection.
+The client reconnects by itself, and a reload counts as a reconnection. Absences add up over a match,
+so dropping out again and again ends in a forfeit too. A round that was already decided keeps its
+result, whoever leaves.
 
 ## More than one server
 
@@ -60,7 +63,11 @@ meeting point:
   unless it is renewed.
 - Other instances **relay** their players' messages to it over pub/sub.
 - When nobody is left on the hosting instance, it hands over a **snapshot** and the room continues
-  elsewhere. The score survives, and an interrupted round starts again.
+  elsewhere. It waits a moment first, so a reload finds its round where it was. After a move the score
+  and any decided round survive, and an undecided round starts again.
+- Only the holder of the claim can save or delete a snapshot, so an instance that was suspended and
+  wakes up late cannot overwrite newer state.
+- An instance that hears from a player it does not know sends them to look for the room again.
 - If the instance dies, its claim runs out and another one picks the room up from its last snapshot.
 
 Without `REDIS_URL` everything happens in one process and none of this is involved.

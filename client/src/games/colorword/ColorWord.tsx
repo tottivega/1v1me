@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   COLOR_PENALTY_MS,
   COLORS,
+  type ColorBoard,
   type ColorCard,
   type ColorName,
   type ColorWordView,
@@ -141,11 +142,11 @@ export default function ColorWord({
                 <div className={styles.pair}>
                   <div>
                     <b>{me.nickname}</b>
-                    <Word card={board.card} key={board.solved} />
+                    <WatchedWord board={board} />
                   </div>
                   <div>
                     <b>{rival.nickname}</b>
-                    <Word card={theirs.card} key={theirs.solved} />
+                    <WatchedWord board={theirs} />
                   </div>
                 </div>
               ) : (
@@ -286,6 +287,12 @@ function Word({ card }: { card: ColorCard | null }) {
       <span>{PAINT[card.word].name}</span>
     </p>
   )
+}
+
+/** What a spectator sees. The leader's card stays secret: the other player gets it next. */
+function WatchedWord({ board }: { board: ColorBoard }) {
+  if (!board.card) return <p className={styles.ahead}>Ahead</p>
+  return <Word card={board.card} key={board.solved} />
 }
 
 /** Everything that never moves. */

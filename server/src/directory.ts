@@ -10,14 +10,18 @@ import type { RoomSnapshot } from '@shared/engine/room'
  */
 export interface Directory {
   readonly instanceId: string
+  /** Whether other instances could take a room over. */
+  readonly shared: boolean
   /** Becomes the room's host if nobody is, and says who the host is. */
   claim(roomId: string): Promise<string>
-  /** Extends the claim. False means another instance has taken over. */
+  /** Extends the claim, and keeps the snapshot alive with it. False means another instance has taken over. */
   renew(roomId: string): Promise<boolean>
   release(roomId: string): Promise<void>
 
+  /** Saving and forgetting do nothing unless this instance holds the claim. */
   save(snapshot: RoomSnapshot): Promise<void>
   load(roomId: string): Promise<RoomSnapshot | null>
+  /** Removes every trace, the claim included. */
   forget(roomId: string): Promise<void>
 
   list(room: OpenRoom): Promise<void>
@@ -33,6 +37,7 @@ export interface Directory {
 /** For a single process, which hosts every room itself. */
 export class MemoryDirectory implements Directory {
   readonly instanceId = 'local'
+  readonly shared = false
   private open = new Map<string, OpenRoom>()
 
   async claim(): Promise<string> {
@@ -46,7 +51,9 @@ export class MemoryDirectory implements Directory {
   async load(): Promise<null> {
     return null
   }
-  async forget(): Promise<void> {}
+  async forget(roomId: string): Promise<void> {
+    this.open.delete(roomId)
+  }
 
   async list(room: OpenRoom): Promise<void> {
     this.open.set(room.roomId, room)

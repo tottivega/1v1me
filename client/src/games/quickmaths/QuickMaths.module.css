@@ -211,6 +211,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ahead {
+  font-family: var(--display);
+  font-size: min(6cqw, 26cqh);
+  color: #ffd22e;
+}
 .sums::before {
   content: '';
   position: absolute;

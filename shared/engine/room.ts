@@ -27,6 +27,10 @@ export const TIMING = {
   finalRoundEndMs: 2_600,
   /** How long a match waits for a dropped player before they forfeit. */
   reconnectMs: 20_000,
+  /** The same, added up over a match, so that dropping out cannot be used to stall one. */
+  awayPerMatchMs: 90_000,
+  /** What the shortest absence costs. A round may have to start again because of it. */
+  awayMinimumMs: 8_000,
   /** Outside a match a seat is held longer: sharing the link on a phone often drops the socket. */
   lobbySeatMs: 90_000,
   /** A room nobody is connected to is kept this long. */
@@ -44,6 +48,7 @@ export const DEFAULT_CONFIG: RoomConfig = {
   games: [...GAME_IDS],
   draft: 'off',
   draftCount: 1,
+  open: false,
 }
 
 interface Player {
@@ -58,6 +63,9 @@ interface Player {
   rematch: boolean
   lastEmoteAt: number
   seatTimer: Timer | null
+  /** Time this player may still be away during this match. */
+  patienceMs: number
+  droppedAt: number | null
 }
 
 interface Spectator {
@@ -103,7 +111,18 @@ export interface RoomSnapshot {
   config: RoomConfig
   phase: RoomPhase
   players: Array<
-    Pick<Player, 'id' | 'token' | 'nickname' | 'fighter' | 'touch' | 'streak' | 'ready' | 'rematch'>
+    Pick<
+      Player,
+      | 'id'
+      | 'token'
+      | 'nickname'
+      | 'fighter'
+      | 'touch'
+      | 'streak'
+      | 'ready'
+      | 'rematch'
+      | 'patienceMs'
+    >
   >
   match: (Omit<Match, 'nextVotes'> & { nextVotes: string[] }) | null
   draft: { pool: GameId[]; choices: Record<string, GameId[]> } | null
@@ -135,7 +154,7 @@ export class Room {
   private emptyTimer: Timer | null = null
   private idleTimer: Timer | null = null
   private waiting: { playerId: string; timer: Timer } | null = null
-  private closed = false
+  private hasClosed = false
   private readonly random: Random
 
   constructor(
@@ -161,6 +180,11 @@ export class Room {
       returning.touch = !!request.touch
       returning.seatTimer?.cancel()
       returning.seatTimer = null
+      if (returning.droppedAt !== null) {
+        const away = this.life.now() - returning.droppedAt
+        returning.patienceMs -= Math.max(away, TIMING.awayMinimumMs)
+        returning.droppedAt = null
+      }
       this.welcome(returning)
       this.settleWaiting()
       this.changed()
@@ -182,6 +206,8 @@ export class Room {
       rematch: false,
       lastEmoteAt: -Infinity,
       seatTimer: null,
+      patienceMs: TIMING.awayPerMatchMs,
+      droppedAt: null,
     }
     this.players.push(player)
     this.welcome(player)
@@ -207,6 +233,7 @@ export class Room {
     player.connected = false
 
     if (this.inMatch) {
+      player.droppedAt = this.life.now()
       this.waitFor(player)
     } else {
       if (this.phase === 'lobby') player.ready = false
@@ -225,13 +252,22 @@ export class Room {
     this.vacate(player)
   }
 
+  get isClosed(): boolean {
+    return this.hasClosed
+  }
+
   get memberCount(): number {
     return this.players.filter((p) => p.connected).length + this.spectators.size
   }
 
-  /** Someone is alone in the lobby, so a stranger could join. */
+  /** Someone is alone in the lobby and happy to play a stranger. */
   get isOpen(): boolean {
-    return this.phase === 'lobby' && this.players.length === 1 && this.players[0]!.connected
+    return (
+      this.config.open &&
+      this.phase === 'lobby' &&
+      this.players.length === 1 &&
+      this.players[0]!.connected
+    )
   }
 
   /** How this room introduces itself in the list of open rooms. */
@@ -249,7 +285,7 @@ export class Room {
   // ── Messages ────────────────────────────────────────────────────────────────
 
   handle(memberId: string, message: ClientMessage): void {
-    if (this.closed) return
+    if (this.hasClosed) return
     this.touchIdle()
 
     if (message.type === 'emote') return this.emote(memberId, message.emote)
@@ -318,6 +354,7 @@ export class Room {
     for (const p of this.players) {
       p.ready = false
       p.rematch = false
+      p.patienceMs = TIMING.awayPerMatchMs
     }
     // Drafting needs something left to choose from.
     if (this.config.draft === 'off' || this.match.pool.length < 3) return this.nextRound()
@@ -371,8 +408,10 @@ export class Room {
       random: this.random,
       onSync: () => {
         for (const id of this.memberIds()) this.sendGame(id)
+        // From here on the result counts, whatever happens to the players or the process.
+        if (this.round?.result) this.deps.onChange?.()
       },
-      onFinish: (winnerId) => this.endRound(winnerId),
+      onFinish: () => this.endRound(),
     })
     this.round = round
     // Players have to hear that the round is on before its first state arrives.
@@ -380,45 +419,54 @@ export class Room {
     round.start()
   }
 
-  private endRound(winnerId: string | null): void {
-    const match = this.match
-    if (!match?.game) return
-    this.round?.dispose()
-    this.round = null
-    match.history.push({ game: match.game, winnerId })
-    if (winnerId) match.scores[winnerId] = (match.scores[winnerId] ?? 0) + 1
+  private endRound(): void {
+    this.scoreRound()
+    this.showScore()
+  }
 
-    const champion = this.champion(match)
-    if (champion) {
-      this.enter('round_end', TIMING.finalRoundEndMs, () => this.endMatch(champion, 'completed'))
+  /** Writes down the current round, if it has been decided. */
+  private scoreRound(): void {
+    const { match, round } = this
+    if (match?.game && round?.result) {
+      const { winnerId } = round.result
+      match.history.push({ game: match.game, winnerId })
+      if (winnerId) match.scores[winnerId] = (match.scores[winnerId] ?? 0) + 1
+    }
+    round?.dispose()
+    this.round = null
+  }
+
+  private showScore(): void {
+    if (this.isDecided) {
+      this.enter('round_end', TIMING.finalRoundEndMs, () => this.endMatch('completed'))
     } else {
       this.enter('round_end', TIMING.roundEndMs, () => this.nextRound())
     }
   }
 
-  private champion(match: Match): string | null {
-    const needed = winsNeeded(this.config)
-    const [a, b] = this.players
-    if (!a || !b) return null
-    const scoreA = match.scores[a.id] ?? 0
-    const scoreB = match.scores[b.id] ?? 0
-    if (scoreA >= needed) return a.id
-    if (scoreB >= needed) return b.id
-    // Draws extend a match, but not forever.
-    if (match.history.length < this.config.bestOf * 2) return null
-    if (scoreA === scoreB) return pick(this.random, [a.id, b.id])
-    return scoreA > scoreB ? a.id : b.id
+  /** Someone has enough wins. Draws extend a match, but not forever. */
+  private get isDecided(): boolean {
+    const { match, config } = this
+    if (!match) return false
+    const best = Math.max(...Object.values(match.scores))
+    return best >= winsNeeded(config) || match.history.length >= config.bestOf * 2
+  }
+
+  /** Whoever has won more rounds. null when level. */
+  private get leader(): string | null {
+    const [first, second] = Object.entries(this.match?.scores ?? {}).sort((a, b) => b[1] - a[1])
+    return first && first[1] !== second?.[1] ? first[0] : null
   }
 
   private voteNext(player: Player): void {
     const match = this.match
-    if (this.phase !== 'round_end' || !match || this.waiting || this.champion(match)) return
+    if (this.phase !== 'round_end' || !match || this.waiting || this.isDecided) return
     match.nextVotes.add(player.id)
     if (match.nextVotes.size === this.players.length) return this.nextRound()
     this.changed()
   }
 
-  private endMatch(winnerId: string, ending: 'completed' | 'forfeit'): void {
+  private endMatch(ending: 'completed' | 'forfeit', winnerId = this.leader): void {
     if (!this.match) return
     this.round?.dispose()
     this.round = null
@@ -426,13 +474,18 @@ export class Room {
     this.match.winnerId = winnerId
     this.match.ending = ending
     this.clearWaiting()
-    for (const p of this.players) p.streak = p.id === winnerId ? p.streak + 1 : 0
+    if (winnerId) {
+      for (const p of this.players) p.streak = p.id === winnerId ? p.streak + 1 : 0
+    }
     this.enter('match_end')
   }
 
   private forfeit(player: Player): void {
+    // Walking out after the deciding round does not undo it.
+    this.scoreRound()
+    if (this.isDecided) return this.endMatch('completed')
     const rival = this.players.find((p) => p !== player)
-    if (rival) this.endMatch(rival.id, 'forfeit')
+    if (rival) this.endMatch('forfeit', rival.id)
   }
 
   private voteRematch(player: Player): void {
@@ -465,9 +518,10 @@ export class Room {
     if (this.waiting) return
     this.phaseTimers.pause()
     this.round?.pause()
+    const patience = Math.min(TIMING.reconnectMs, Math.max(0, player.patienceMs))
     this.waiting = {
       playerId: player.id,
-      timer: this.life.after(TIMING.reconnectMs, () => {
+      timer: this.life.after(patience, () => {
         this.waiting = null
         // With nobody left there is no one to award the match to.
         if (this.players.every((p) => !p.connected)) return this.close()
@@ -510,6 +564,7 @@ export class Room {
     } else {
       this.players = this.players.filter((p) => p !== player)
     }
+    if (this.players.length === 0 && this.spectators.size === 0) return this.close()
     this.changed()
   }
 
@@ -545,6 +600,7 @@ export class Room {
         nextVotes: [...match.nextVotes],
         winnerId: match.winnerId,
         ending: match.ending,
+        decided: this.isDecided,
       },
       clock: this.clockView(),
       waitingFor: this.waiting && {
@@ -569,7 +625,7 @@ export class Room {
   }
 
   private changed(): void {
-    if (this.closed) return
+    if (this.hasClosed) return
     this.watchForEmpty()
     const room = this.view()
     for (const id of this.memberIds()) this.deps.send(id, { type: 'room', room })
@@ -618,6 +674,7 @@ export class Room {
       durationMs !== undefined && onTimeout
         ? { timer: this.phaseTimers.after(durationMs, onTimeout), totalMs: durationMs }
         : null
+    if (this.waiting) this.phaseTimers.pause()
     this.changed()
   }
 
@@ -636,7 +693,7 @@ export class Room {
   }
 
   close(): void {
-    if (this.closed) return
+    if (this.hasClosed) return
     for (const id of this.memberIds()) {
       this.deps.send(id, { type: 'error', code: 'room_closed', message: 'This room has closed.' })
     }
@@ -646,7 +703,7 @@ export class Room {
 
   /** Stops everything without telling anyone. The room may live on elsewhere. */
   dispose(): void {
-    this.closed = true
+    this.hasClosed = true
     this.round?.dispose()
     this.phaseTimers.dispose()
     this.life.dispose()
@@ -655,12 +712,24 @@ export class Room {
   // ── Moving between processes ────────────────────────────────────────────────
 
   snapshot(): RoomSnapshot {
+    const match = this.match && {
+      ...this.match,
+      scores: { ...this.match.scores },
+      history: [...this.match.history],
+      nextVotes: [...this.match.nextVotes],
+    }
+    // A decided round is kept as a result, so moving cannot play it again.
+    const result = this.round?.result
+    if (match?.game && result) {
+      match.history.push({ game: match.game, winnerId: result.winnerId })
+      if (result.winnerId) match.scores[result.winnerId]!++
+    }
     return {
       roomId: this.id,
       config: this.config,
-      phase: this.phase,
+      phase: result ? 'round_end' : this.phase,
       players: this.players.map(
-        ({ id, token, nickname, fighter, touch, streak, ready, rematch }) => ({
+        ({
           id,
           token,
           nickname,
@@ -669,9 +738,21 @@ export class Room {
           streak,
           ready,
           rematch,
+          patienceMs,
+          droppedAt,
+        }) => ({
+          id,
+          token,
+          nickname,
+          fighter,
+          touch,
+          streak,
+          ready,
+          rematch,
+          patienceMs: droppedAt === null ? patienceMs : patienceMs - TIMING.awayMinimumMs,
         }),
       ),
-      match: this.match && { ...this.match, nextVotes: [...this.match.nextVotes] },
+      match,
       draft: this.draft && {
         pool: this.draft.pool,
         choices: Object.fromEntries(this.draft.choices),
@@ -688,6 +769,7 @@ export class Room {
       connected: false,
       lastEmoteAt: -Infinity,
       seatTimer: null,
+      droppedAt: null,
     }))
     room.match = snapshot.match && {
       ...snapshot.match,
@@ -705,17 +787,9 @@ export class Room {
       case 'playing':
         room.introduceRound()
         break
-      case 'round_end': {
-        const champion = room.match && room.champion(room.match)
-        if (champion) {
-          room.enter('round_end', TIMING.finalRoundEndMs, () =>
-            room.endMatch(champion, 'completed'),
-          )
-        } else {
-          room.enter('round_end', TIMING.roundEndMs, () => room.nextRound())
-        }
+      case 'round_end':
+        room.showScore()
         break
-      }
       default:
         room.enter(snapshot.phase)
     }
@@ -768,7 +842,7 @@ function clampStreak(raw: unknown): number {
 
 export function parseConfig(raw: unknown): RoomConfig | null {
   if (typeof raw !== 'object' || raw === null) return null
-  const { bestOf, games, draft, draftCount } = raw as Record<string, unknown>
+  const { bestOf, games, draft, draftCount, open } = raw as Record<string, unknown>
   if (!(BEST_OF as readonly unknown[]).includes(bestOf)) return null
   if (!Array.isArray(games)) return null
   const known = GAME_IDS.filter((id) => games.includes(id))
@@ -778,6 +852,7 @@ export function parseConfig(raw: unknown): RoomConfig | null {
     games: known,
     draft: draft === 'ban' || draft === 'pick' ? draft : 'off',
     draftCount: draftCount === 2 || draftCount === 3 ? draftCount : 1,
+    open: open === true,
   }
 }
 

@@ -65,4 +65,43 @@ it('replaces an ageing socket without anyone noticing', async () => {
   connection.close()
 })
 
+it('leaves nobody behind when closed in the middle of a replacement', async () => {
+  const { connection, welcomes } = join()
+  await vi.waitFor(() => expect(welcomes()).toHaveLength(1))
+  const now = performance.now()
+  vi.spyOn(performance, 'now').mockImplementation(() => now + 200_000)
+  connection.refresh!()
+  connection.send({ type: 'leave' })
+  connection.close()
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  expect(sockets()).toHaveLength(0)
+  expect(app.hub.roomCount).toBe(0)
+})
+
+it('keeps the socket it has when a replacement is turned away', async () => {
+  const holder = join()
+  await vi.waitFor(() => expect(holder.welcomes()).toHaveLength(1))
+  const inbox: ServerMessage[] = []
+  // The second hello asks for a room that does not exist, so it is refused.
+  let hellos = 0
+  const connection = openSocket({
+    hello: () => ({ type: 'watch', roomId: hellos++ === 0 ? 'WOLF-1' : 'NOPE-1' }),
+    onStatus: () => {},
+    onMessage: (message) => inbox.push(message),
+  })
+  await vi.waitFor(() => expect(inbox.some((m) => m.type === 'watching')).toBe(true))
+  let ahead = 200_000
+  const real = performance.now.bind(performance)
+  vi.spyOn(performance, 'now').mockImplementation(() => real() + ahead)
+  for (const attempt of [2, 3]) {
+    connection.refresh!()
+    await vi.waitFor(() => expect(hellos).toBe(attempt))
+    await vi.waitFor(() => expect(sockets()).toHaveLength(2))
+    ahead += 200_000
+  }
+  expect(inbox.some((m) => m.type === 'error')).toBe(false)
+  holder.connection.close()
+  connection.close()
+})
+
 const sockets = () => [...app.sockets.clients]

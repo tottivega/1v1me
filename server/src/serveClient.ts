@@ -1,5 +1,6 @@
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { pipeline } from 'node:stream'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -45,6 +46,7 @@ export function serveClient(directory: URL) {
       'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
       'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
     })
-    createReadStream(file).pipe(res)
+    // Unlike pipe(), this also closes the file when the browser goes away halfway.
+    pipeline(createReadStream(file), res, () => {})
   }
 }

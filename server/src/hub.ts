@@ -1,12 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import { Room, type RoomDeps } from '@shared/engine/room'
-import type { ClientMessage, ErrorCode, ServerMessage } from '@shared/protocol'
+import type { ClientMessage, ErrorCode, OpenRoom, ServerMessage } from '@shared/protocol'
 import type { Directory } from './directory'
 
 export const HEARTBEAT_MS = 4000
 /** A remote player whose instance has gone quiet this long is treated as dropped. */
 const REMOTE_SILENCE_MS = 3 * HEARTBEAT_MS
 const SAVE_DELAY_MS = 150
+/** Long enough for a page to reload and find its round exactly where it was. */
+const HANDOVER_GRACE_MS = 1500
+/** More than one instance can sensibly run. Beyond this, new rooms are turned away. */
+export const MAX_ROOMS = 1000
+const OPEN_ROOMS_CACHE_MS = 1500
 
 const ERROR_TEXT: Record<ErrorCode, string> = {
   bad_message: 'That message made no sense.',
@@ -16,7 +21,17 @@ const ERROR_TEXT: Record<ErrorCode, string> = {
   too_many_spectators: 'This room has too many spectators.',
   rate_limited: 'Too many messages. Slow down.',
   seat_moved: 'You opened this match somewhere else.',
+  server_full: 'Every room on this server is taken.',
 }
+/** After these, the session is in no room. */
+const EVICTIONS: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
+  'room_full',
+  'room_not_found',
+  'room_closed',
+  'too_many_spectators',
+  'seat_moved',
+  'server_full',
+])
 
 export function errorMessage(code: ErrorCode): ServerMessage {
   return { type: 'error', code, message: ERROR_TEXT[code] }
@@ -50,6 +65,7 @@ interface HostedRoom {
   addresses: Map<string, Address>
   heardFrom: Map<string, number>
   saveTimer: ReturnType<typeof setTimeout> | null
+  handOverTimer: ReturnType<typeof setTimeout> | null
   listed: boolean
 }
 
@@ -57,7 +73,7 @@ interface HostedRoom {
 type Wire =
   | { kind: 'client'; roomId: string; from: Address; message: ClientMessage }
   | { kind: 'gone'; roomId: string; from: Address }
-  | { kind: 'alive'; from: Address[] }
+  | { kind: 'alive'; roomId: string; from: Address[] }
   | { kind: 'server'; sessionId: string; message: ServerMessage }
   | { kind: 'moved'; roomId: string }
 
@@ -74,10 +90,13 @@ export class Hub {
   private sessions = new Map<string, LocalSession>()
   private hosted = new Map<string, HostedRoom>()
   private opening = new Map<string, Promise<HostedRoom | null>>()
+  /** Rooms being let go. Whoever wants in waits until that is finished. */
+  private leaving = new Map<string, Promise<void>>()
   private heartbeat: ReturnType<typeof setInterval>
+  private beating = false
 
   constructor(private readonly directory: Directory) {
-    this.heartbeat = setInterval(() => void this.beat().catch(logError), HEARTBEAT_MS)
+    this.heartbeat = setInterval(() => void this.beat(), HEARTBEAT_MS)
     this.heartbeat.unref()
   }
 
@@ -96,6 +115,11 @@ export class Hub {
         // Remembered so this seat can be reclaimed if the room has to move.
         if (message.type === 'welcome' && session.entry?.type === 'join') {
           session.entry = { ...session.entry, token: message.token }
+        }
+        // Forgotten, or it would walk back in uninvited when the room moves.
+        if (message.type === 'error' && EVICTIONS.has(message.code)) {
+          session.entry = null
+          session.hostId = null
         }
         send(message)
       },
@@ -131,7 +155,8 @@ export class Hub {
 
   private async route(session: LocalSession, message: ClientMessage): Promise<void> {
     if (message.type === 'join' || message.type === 'watch') {
-      if (session.entry) await this.depart(session)
+      // One browser, one room: going elsewhere gives up the seat here.
+      if (session.entry) await this.toHost(session, { type: 'leave' })
       session.entry = message
       return this.enter(session)
     }
@@ -145,6 +170,7 @@ export class Hub {
 
   private async enter(session: LocalSession): Promise<void> {
     if (!session.entry || session.closed) return
+    await this.leaving.get(session.entry.roomId)
     session.hostId = await this.directory.claim(session.entry.roomId)
     await this.toHost(session, session.entry)
   }
@@ -189,18 +215,27 @@ export class Hub {
     if (message.type !== 'join' && message.type !== 'watch') {
       const hosted = this.hosted.get(roomId)
       const memberId = hosted && this.memberAt(hosted, from)
-      if (!hosted || !memberId) return
+      if (!hosted || !memberId) return this.redirect(roomId, from)
       if (message.type === 'leave') {
         this.forgetMember(hosted, memberId)
         hosted.room.leave(memberId)
+        this.handOverIfStranded(roomId, hosted)
       } else {
         hosted.room.handle(memberId, message)
       }
       return
     }
 
-    const hosted = await this.open(roomId, message.type === 'join')
-    if (!hosted) return this.sendTo(from, errorMessage('room_not_found'))
+    const joining = message.type === 'join'
+    const hosted = await this.open(roomId, joining)
+    if (!hosted) return this.sendTo(from, errorMessage(joining ? 'server_full' : 'room_not_found'))
+
+    // Entering again, because the room moved or a message went missing.
+    const before = this.memberAt(hosted, from)
+    if (before && !joining) {
+      this.forgetMember(hosted, before)
+      hosted.room.disconnect(before)
+    }
 
     // The room answers during `join`, before we know the member's id, so replies
     // to an id nobody holds yet belong to whoever is entering.
@@ -213,6 +248,14 @@ export class Hub {
     this.entering = null
     if (!result.ok) return this.sendTo(from, errorMessage(result.code))
     this.attach(hosted, result.playerId, from)
+    this.handOverIfStranded(roomId, hosted)
+  }
+
+  /** Someone here is unknown: the room moved without them hearing. They enter again. */
+  private async redirect(roomId: string, from: Address): Promise<void> {
+    if (from.instanceId === this.directory.instanceId) return
+    const wire: Wire = { kind: 'moved', roomId }
+    await this.directory.publish(from.instanceId, wire)
   }
 
   private entering: Address | null = null
@@ -232,10 +275,14 @@ export class Hub {
       this.opening.set(roomId, opening)
     }
     const hosted = await opening
-    if (hosted) return hosted
-    if (create)
-      return this.hosted.get(roomId) ?? this.host(roomId, (deps) => new Room(roomId, deps))
+    const found = hosted ?? this.hosted.get(roomId)
+    if (found) return found
+    if (create && this.hosted.size < MAX_ROOMS) {
+      return this.host(roomId, (deps) => new Room(roomId, deps))
+    }
     await this.directory.release(roomId)
+    // Somebody may have opened it while we were letting go.
+    if (this.hosted.has(roomId) || this.opening.has(roomId)) await this.directory.claim(roomId)
     return null
   }
 
@@ -252,6 +299,7 @@ export class Hub {
       addresses,
       heardFrom: new Map(),
       saveTimer: null,
+      handOverTimer: null,
       listed: false,
     }
     const deps: RoomDeps = {
@@ -330,14 +378,25 @@ export class Hub {
   /** The room ended for good. */
   private async retire(roomId: string): Promise<void> {
     this.drop(roomId)
-    await this.directory.forget(roomId)
-    await this.directory.release(roomId)
+    await this.letGo(roomId, () => this.directory.forget(roomId))
+  }
+
+  private async letGo(roomId: string, work: () => Promise<void>): Promise<void> {
+    const done = work()
+    const settled = done.catch(() => {})
+    this.leaving.set(roomId, settled)
+    try {
+      await done
+    } finally {
+      if (this.leaving.get(roomId) === settled) this.leaving.delete(roomId)
+    }
   }
 
   private drop(roomId: string): HostedRoom | undefined {
     const hosted = this.hosted.get(roomId)
     if (!hosted) return undefined
     if (hosted.saveTimer) clearTimeout(hosted.saveTimer)
+    if (hosted.handOverTimer) clearTimeout(hosted.handOverTimer)
     this.hosted.delete(roomId)
     hosted.room.dispose()
     return hosted
@@ -347,66 +406,104 @@ export class Hub {
 
   /**
    * An instance without connections can be suspended at any moment, so a room
-   * never stays where all of its members are remote.
+   * never stays where nobody is connected directly.
    */
   private handOverIfStranded(roomId: string, hosted: HostedRoom): void {
-    const homes = [...hosted.addresses.values()].map((a) => a.instanceId)
-    if (homes.length === 0 || homes.includes(this.directory.instanceId)) return
-    void this.handOver(roomId).catch(logError)
+    if (!this.directory.shared || !this.isStranded(hosted)) return
+    const move = () => {
+      hosted.handOverTimer = null
+      if (this.hosted.get(roomId) !== hosted || !this.isStranded(hosted)) return
+      void this.handOver(roomId).catch(logError)
+    }
+    // Nobody left means nobody to spare a restarted round, so there is no reason to wait.
+    if (hosted.addresses.size === 0) move()
+    else hosted.handOverTimer ??= setTimeout(move, HANDOVER_GRACE_MS)
+  }
+
+  private isStranded(hosted: HostedRoom): boolean {
+    const here = this.directory.instanceId
+    return [...hosted.addresses.values()].every((address) => address.instanceId !== here)
   }
 
   private async handOver(roomId: string): Promise<void> {
-    const snapshot = this.hosted.get(roomId)?.room.snapshot()
-    const hosted = this.drop(roomId)
-    if (!snapshot || !hosted) return
-    await this.directory.save(snapshot)
-    await this.directory.release(roomId)
-    const homes = new Set([...hosted.addresses.values()].map((a) => a.instanceId))
+    const hosted = this.hosted.get(roomId)
+    if (!hosted) return
+    const snapshot = hosted.room.snapshot()
+    this.drop(roomId)
+    await this.letGo(roomId, async () => {
+      await this.directory.save(snapshot)
+      if (hosted.listed) await this.directory.unlist(roomId)
+      await this.directory.release(roomId)
+    })
+    await this.announceMove(roomId, hosted)
+  }
+
+  private async announceMove(roomId: string, hosted: HostedRoom): Promise<void> {
+    const homes = new Set([...hosted.addresses.values()].map((address) => address.instanceId))
+    homes.delete(this.directory.instanceId)
     const wire: Wire = { kind: 'moved', roomId }
-    for (const home of homes) {
-      if (home !== this.directory.instanceId) await this.directory.publish(home, wire)
-    }
+    await Promise.all([...homes].map((home) => this.directory.publish(home, wire)))
   }
 
   /** Finds the room's new host and takes this instance's sessions there. */
-  private async follow(roomId: string): Promise<void> {
+  private follow(roomId: string): void {
     for (const session of this.localSessionsIn(roomId)) {
       this.enqueue(session, () => this.enter(session))
     }
   }
 
   private async beat(): Promise<void> {
-    for (const [roomId, hosted] of [...this.hosted]) {
-      if (!(await this.directory.renew(roomId))) {
-        // We were away long enough to lose it. Whoever has it now is right.
-        this.drop(roomId)
-        await this.follow(roomId)
-        continue
-      }
-      for (const [memberId, address] of [...hosted.addresses]) {
-        if (address.instanceId === this.directory.instanceId) continue
-        if (performance.now() - (hosted.heardFrom.get(memberId) ?? 0) < REMOTE_SILENCE_MS) continue
-        this.forgetMember(hosted, memberId)
-        hosted.room.disconnect(memberId)
-      }
-      await this.updateListing(hosted)
+    // A slow directory must not leave beats piling up behind each other.
+    if (this.beating) return
+    this.beating = true
+    try {
+      const hosted = [...this.hosted].map(([roomId, room]) => this.keep(roomId, room))
+      const relayed = [...this.relayedRooms()].map(([roomId, s]) => this.checkHost(roomId, s))
+      // One room's trouble is not another's.
+      await Promise.all([...hosted, ...relayed].map((work) => work.catch(logError)))
+    } finally {
+      this.beating = false
     }
+  }
 
-    const remote = new Map<string, LocalSession[]>()
+  /** Holds on to a room this instance hosts. */
+  private async keep(roomId: string, hosted: HostedRoom): Promise<void> {
+    const kept = await this.directory.renew(roomId)
+    if (this.hosted.get(roomId) !== hosted) return
+    if (!kept) {
+      // We were away long enough to lose it. Whoever has it now is right.
+      this.drop(roomId)
+      this.follow(roomId)
+      return this.announceMove(roomId, hosted)
+    }
+    for (const [memberId, address] of [...hosted.addresses]) {
+      if (address.instanceId === this.directory.instanceId) continue
+      if (performance.now() - (hosted.heardFrom.get(memberId) ?? 0) < REMOTE_SILENCE_MS) continue
+      this.forgetMember(hosted, memberId)
+      hosted.room.disconnect(memberId)
+    }
+    this.handOverIfStranded(roomId, hosted)
+    await this.updateListing(hosted)
+  }
+
+  /** Rooms hosted elsewhere that sessions here are playing in. */
+  private relayedRooms(): Map<string, LocalSession[]> {
+    const rooms = new Map<string, LocalSession[]>()
     for (const session of this.sessions.values()) {
       if (!session.entry || !session.hostId) continue
       if (session.hostId === this.directory.instanceId) continue
-      remote.set(session.entry.roomId, [...(remote.get(session.entry.roomId) ?? []), session])
+      const { roomId } = session.entry
+      rooms.set(roomId, [...(rooms.get(roomId) ?? []), session])
     }
-    for (const [roomId, sessions] of remote) {
-      const host = await this.directory.claim(roomId)
-      if (sessions.some((s) => s.hostId !== host)) {
-        await this.follow(roomId)
-      } else {
-        const wire: Wire = { kind: 'alive', from: sessions.map((s) => this.addressOf(s)) }
-        await this.directory.publish(host, wire)
-      }
-    }
+    return rooms
+  }
+
+  private async checkHost(roomId: string, sessions: LocalSession[]): Promise<void> {
+    const host = await this.directory.claim(roomId)
+    if (sessions.some((s) => s.hostId !== host)) return this.follow(roomId)
+    const from = sessions.map((s) => this.addressOf(s))
+    const wire: Wire = { kind: 'alive', roomId, from }
+    await this.directory.publish(host, wire)
   }
 
   private async onWire(wire: Wire): Promise<void> {
@@ -416,12 +513,11 @@ export class Hub {
       case 'gone':
         return this.onGone(wire.roomId, wire.from)
       case 'alive': {
-        const alive = new Set(wire.from.map(keyOf))
-        for (const hosted of this.hosted.values()) {
-          for (const [memberId, address] of hosted.addresses) {
-            if (alive.has(keyOf(address))) hosted.heardFrom.set(memberId, performance.now())
-          }
-        }
+        const hosted = this.hosted.get(wire.roomId)
+        const members = wire.from.map((address) => hosted && this.memberAt(hosted, address))
+        for (const id of members) if (id) hosted?.heardFrom.set(id, performance.now())
+        const stranger = wire.from.find((_, i) => !members[i])
+        if (stranger) await this.redirect(wire.roomId, stranger)
         return
       }
       case 'server':
@@ -438,14 +534,21 @@ export class Hub {
     return this.hosted.size
   }
 
-  openRooms() {
-    return this.directory.openRooms()
+  private openRoomsCache: { at: number; rooms: Promise<OpenRoom[]> } | null = null
+
+  /** Everyone on the list page asks every few seconds, so one answer serves them all. */
+  openRooms(): Promise<OpenRoom[]> {
+    const cache = this.openRoomsCache
+    if (cache && performance.now() - cache.at < OPEN_ROOMS_CACHE_MS) return cache.rooms
+    const rooms = this.directory.openRooms()
+    this.openRoomsCache = { at: performance.now(), rooms }
+    rooms.catch(() => (this.openRoomsCache = null))
+    return rooms
   }
 
   /** Hands every room to another instance, or at least to the next process. */
   async shutdown(): Promise<void> {
     clearInterval(this.heartbeat)
-    for (const session of this.sessions.values()) session.send({ type: 'restarting' })
     await Promise.all([...this.hosted.keys()].map((roomId) => this.handOver(roomId)))
     await this.directory.close()
   }

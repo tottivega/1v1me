@@ -48,7 +48,8 @@ export interface PastMatch {
   fighter: FighterId
   myScore: number
   rivalScore: number
-  won: boolean
+  /** null for a match nobody won. */
+  won: boolean | null
   date: string
   games: GameId[]
 }
@@ -69,6 +70,6 @@ export function getHistory(): PastMatch[] {
 export const getStreak = () => Number(read(local, '1v1me_streak')) || 0
 
 export function recordMatch(match: PastMatch): void {
-  write(local, '1v1me_streak', String(match.won ? getStreak() + 1 : 0))
+  if (match.won !== null) write(local, '1v1me_streak', String(match.won ? getStreak() + 1 : 0))
   write(local, '1v1me_matches', JSON.stringify([match, ...getHistory()].slice(0, HISTORY_LENGTH)))
 }

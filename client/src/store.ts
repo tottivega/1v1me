@@ -31,6 +31,7 @@ export interface EmoteEvent {
   emote: Emote
 }
 
+export type Failure = ErrorCode | 'practice_unavailable'
 export type Role = 'player' | 'spectator' | 'practice'
 
 interface Store {
@@ -46,7 +47,7 @@ interface Store {
   frozenAt: number | null
   emotes: EmoteEvent[]
   /** Why we cannot be in this room. Final until the player does something. */
-  failure: ErrorCode | null
+  failure: Failure | null
 
   enter(roomId: string): void
   watch(roomId: string): void
@@ -67,6 +68,7 @@ const FATAL: readonly ErrorCode[] = [
   'room_closed',
   'too_many_spectators',
   'seat_moved',
+  'server_full',
 ]
 
 let connection: Connection | null = null
@@ -98,6 +100,8 @@ export const useStore = create<Store>((set, get) => {
     return ++visit
   }
 
+  const isQuiet = () => get().room?.phase !== 'playing'
+
   return {
     ...BLANK,
     role: null,
@@ -117,6 +121,7 @@ export const useStore = create<Store>((set, get) => {
         }),
         onMessage: get().receive,
         onStatus: (status) => set({ status }),
+        isQuiet,
       })
     },
 
@@ -126,13 +131,14 @@ export const useStore = create<Store>((set, get) => {
         hello: () => ({ type: 'watch', roomId, nickname: getNickname() }),
         onMessage: get().receive,
         onStatus: (status) => set({ status }),
+        isQuiet,
       })
     },
 
     practise(game) {
       const mine = begin('practice')
       // The rules are a separate download that only practice needs.
-      void import('@shared/engine/practice').then(({ Practice }) => {
+      const start = ({ Practice }: typeof import('@shared/engine/practice')) => {
         if (mine !== visit) return
         const practice = new Practice({
           player: {
@@ -146,6 +152,10 @@ export const useStore = create<Store>((set, get) => {
         })
         connection = { send: (m) => practice.send(m), close: () => practice.dispose() }
         set({ status: 'online' })
+      }
+      import('@shared/engine/practice').then(start).catch((error: unknown) => {
+        console.error(error)
+        if (mine === visit) set({ failure: 'practice_unavailable' })
       })
     },
 
@@ -176,7 +186,6 @@ export const useStore = create<Store>((set, get) => {
 
         case 'room': {
           const { room } = message
-          if (room.phase !== 'playing') connection?.refresh?.()
           const before = get()
           const { me, role } = before
           const roundChanged = room.phase !== 'playing' || room.match?.round !== before.game?.round
@@ -190,6 +199,7 @@ export const useStore = create<Store>((set, get) => {
           if (role === 'player' && me && room.phase === 'match_end') {
             if (before.room && before.room.phase !== 'match_end') keepScore(room, me)
           }
+          connection?.refresh?.()
           break
         }
 
@@ -236,7 +246,7 @@ function keepScore(room: RoomView, me: string): void {
     fighter: rival.fighter,
     myScore: room.match.scores[me] ?? 0,
     rivalScore: room.match.scores[rival.id] ?? 0,
-    won: room.match.winnerId === me,
+    won: room.match.winnerId === null ? null : room.match.winnerId === me,
     date: new Date().toISOString(),
     games: room.match.history.map((round) => round.game),
   })
