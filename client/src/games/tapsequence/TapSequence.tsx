@@ -98,7 +98,7 @@ export default function TapSequence({
       <div className={styles.layout}>
         <div className={styles.marquee}>
           <p className={styles.sign} role="status" key={`${phase}${level}${mine >= length}`}>
-            <span>{caption()}</span>
+            <span data-long={caption().length > 18}>{caption()}</span>
             <small>{detail()}</small>
           </p>
         </div>

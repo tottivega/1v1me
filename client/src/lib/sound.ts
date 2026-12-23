@@ -19,9 +19,43 @@ function output(): { ctx: AudioContext; out: AudioNode } | null {
     const limiter = context.createDynamicsCompressor()
     master.connect(limiter).connect(context.destination)
   }
-  if (context.state === 'suspended') void context.resume()
   return { ctx: context, out: master! }
 }
+
+type Play = (ctx: AudioContext, out: AudioNode) => void
+
+/** A sound asked for while the audio was still waking is dropped after this long. */
+const FRESH_MS = 250
+let waiting: { play: Play; since: number }[] = []
+
+/**
+ * The clock of a sleeping context stands still, so anything scheduled on it would come
+ * out all at once on waking. Those sounds wait here instead, and only the fresh ones play.
+ */
+function playNow(play: Play): void {
+  const audio = output()
+  if (!audio) return
+  if (audio.ctx.state === 'running') return play(audio.ctx, audio.out)
+  waiting.push({ play, since: performance.now() })
+  wake()
+}
+
+/** Phones also put audio to sleep for calls and other apps ("interrupted" on iOS). */
+function wake(): void {
+  if (!context || !master || volume === 0 || context.state === 'running') return
+  const [ctx, out] = [context, master]
+  ctx.resume().then(
+    () => {
+      const fresh = waiting.filter(({ since }) => performance.now() - since < FRESH_MS)
+      waiting = []
+      for (const { play } of fresh) play(ctx, out)
+    },
+    // No audio device, or not allowed yet. The game goes on in silence.
+    () => (waiting = []),
+  )
+}
+// iOS only lets audio start when a finger lifts, and most stages play on the way down.
+if (typeof window !== 'undefined') window.addEventListener('pointerup', wake, { passive: true })
 
 export function currentVolume(): number {
   return volume
@@ -43,9 +77,10 @@ interface Note {
 }
 
 export function notes(...list: Note[]): void {
-  const audio = output()
-  if (!audio) return
-  const { ctx, out } = audio
+  playNow((ctx, out) => playNotes(ctx, out, list))
+}
+
+function playNotes(ctx: AudioContext, out: AudioNode, list: Note[]): void {
   for (const { f, t = 0.12, at = 0, type = 'triangle', gain = 0.3 } of list) {
     const start = ctx.currentTime + at
     const osc = ctx.createOscillator()
@@ -75,9 +110,10 @@ interface Burst {
 
 let whiteNoise: AudioBuffer | null = null
 export function noise(...list: Burst[]): void {
-  const audio = output()
-  if (!audio) return
-  const { ctx, out } = audio
+  playNow((ctx, out) => playNoise(ctx, out, list))
+}
+
+function playNoise(ctx: AudioContext, out: AudioNode, list: Burst[]): void {
   if (!whiteNoise) {
     whiteNoise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const data = whiteNoise.getChannelData(0)

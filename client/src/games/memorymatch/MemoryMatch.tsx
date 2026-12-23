@@ -95,7 +95,12 @@ export default function MemoryMatch({
       <div className={styles.layout} data-watching={watching}>
         <section className={styles.exhibit}>
           <Case view={view} checked={checked} />
-          <p className={styles.plaque} role="status" key={`${phase}${level}${judged}${full}`}>
+          <p
+            className={styles.plaque}
+            role="status"
+            data-long={caption().length > 24}
+            key={`${phase}${level}${judged}${full}`}
+          >
             {caption()}
           </p>
         </section>

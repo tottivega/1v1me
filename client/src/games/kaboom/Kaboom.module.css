@@ -251,6 +251,9 @@
   line-height: 1.15;
   text-overflow: ellipsis;
 }
+.banner strong[data-long='true'] {
+  font-size: clamp(19px, 5cqmin, 40px);
+}
 .banner span {
   font-weight: 700;
   font-size: clamp(14px, 2.4cqmin, 17px);

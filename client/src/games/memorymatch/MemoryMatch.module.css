@@ -161,6 +161,11 @@
   animation: nudge 0.3s var(--pop);
 }
 
+.plaque[data-long='true'] {
+  font-size: clamp(16px, min(4.6cqw, 4.4cqh), 32px);
+  white-space: nowrap;
+}
+
 /* ---- The crews ---- */
 .crew {
   position: relative;

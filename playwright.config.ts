@@ -13,6 +13,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // Safari's engine needs system libraries that not every Linux machine has.
+    ...(process.env.CI ? [{ name: 'iphone', use: { ...devices['iPhone 14'] } }] : []),
   ],
   webServer: {
     command: 'npm run build && npm start',
